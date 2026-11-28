@@ -59,6 +59,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600;font-size:14px;paddi
   </div>
   <div class="noites" id="noites"></div>
   <div class="lin">Quantas pessoas</div><div class="chips" data-k="pessoas" data-um="1"></div>
+  <div class="lin">Onde procurar as passagens (pode marcar mais de um)</div><div class="chips" data-k="fontes_voo"></div>
 </section>
 
 <section class="cx"><h2>2 · Horários</h2>
@@ -117,9 +118,10 @@ const OPC={
   so_hotel:[[true,"Só hotéis (com estrelas)"],[false,"Aceito aluguel de temporada"]],
   regiao:[["todas","Toda a cidade"],["aeroporto","Aeroporto e Doral"],["centro","Centro e Brickell"],["praia","Praia (Beach)"]],
   pacotes:[[true,"Procurar também pacotes prontos"],[false,"Só a viagem montada"]],
+  fontes_voo:[["livre","Livre (todas as companhias)"],["latam","Site da LATAM"],["decolar","Decolar"]],
 };
 const PADRAO={origem:"FLN",destino:"MIA",ida:"2027-03-02",volta:"2027-03-09",pessoas:2,ida_saida:["cedo","manha"],ida_chegada:"apos12",mesmo_dia:true,volta_saida:[],
-  paradas_max:2,espera_max:6,total_max:0,sem_troca:true,cafe:true,estac:true,nota_min:4,so_hotel:true,regiao:"todas",pacotes:true};
+  paradas_max:2,espera_max:6,total_max:0,sem_troca:true,cafe:true,estac:true,nota_min:4,so_hotel:true,regiao:"todas",pacotes:true,fontes_voo:["livre"]};
 let F=Object.assign({},PADRAO);
 try{Object.assign(F,JSON.parse(localStorage.getItem("buscadorFiltro")||"{}"))}catch(e){}
 const brl=n=>"R$ "+Math.round(n).toLocaleString("pt-BR");
@@ -141,7 +143,7 @@ function montarChips(){
       };
       box.appendChild(b);
     });
-    if(!um){const n=document.createElement("span");n.className="sub";n.style.alignSelf="center";n.textContent=(F[k]||[]).length?"":"(nenhum marcado = qualquer horário)";box.appendChild(n)}
+    if(!um){const n=document.createElement("span");n.className="sub";n.style.alignSelf="center";n.textContent=(F[k]||[]).length?"":(k==="fontes_voo"?"(nenhum marcado = Livre)":"(nenhum marcado = qualquer horário)");box.appendChild(n)}
   });
 }
 function montarViagem(){
@@ -207,16 +209,25 @@ function tagHotel(h){
   else if(h.tipo==="sem_estrelas")t.push('<span class="tag av">sem classificação de hotel</span>');
   return t.join("");
 }
+function tagFonte(v){return v.fonte?'<span class="tag" style="background:#e8eefc;color:#2b5aa6">'+esc(v.fonte)+"</span>":""}
 function vooTxt(v){
-  return esc(v.companhias.join(" + "))+" · sai "+esc(v.saida)+" → chega "+esc(v.chegada)+"<br><span class='sub'>"+(v.paradas?v.paradas+" parada(s)":"direto")+" · "+String(v.duracao_h).replace(".",",")+" h no total"+(v.paradas?" · maior espera "+String(v.espera_max_h).replace(".",",")+" h":"")+(v.troca_aeroporto?" · ⚠️ troca de aeroporto":"")+"</span>";
+  const esp=v.paradas?(v.espera_max_h==null?" · espera não informada":" · maior espera "+String(v.espera_max_h).replace(".",",")+" h"):"";
+  return tagFonte(v)+esc(v.companhias.join(" + "))+" · sai "+esc(v.saida)+" → chega "+esc(v.chegada)+"<br><span class='sub'>"+(v.paradas?v.paradas+" parada(s)":"direto")+" · "+String(v.duracao_h).replace(".",",")+" h no total"+esp+(v.troca_aeroporto?" · ⚠️ troca de aeroporto":"")+
+    (v.volta_txt?"<br>🔙 "+esc(v.volta_txt):"")+(v.estimado?" · <i>preço estimado (ida desta + volta mais barata)</i>":"")+"</span>";
 }
+function linkVoo(v,R){const u=v.link||R.voos.link,f=v.fonte||"Google Voos";return ' <a href="'+esc(u)+'" target="_blank">ver '+(f.indexOf("LATAM")>=0?"no site da LATAM":f==="Decolar"?"na Decolar":"no Google Voos")+"</a>"}
 function hotelTxt(h,noites){
   return "<b>"+esc(h.nome)+"</b>"+(h.nota?" · ⭐ "+String(h.nota).replace(".",",")+" ("+h.avaliacoes.toLocaleString("pt-BR")+" avaliações)":"")+"<br>"+tagHotel(h)+(h.link?' <a href="'+esc(h.link)+'" target="_blank">ver hotel</a>':"");
+}
+function resumoFontes(R){
+  const fs=R.voos.fontes||[];if(!fs.length)return "";
+  return '<div class="resumoF">Passagens: '+fs.map(f=>f.erro?"<b>"+esc(f.fonte)+"</b>: <span class='erro'>não deu certo ("+esc(f.erro)+")</span>":"<b>"+esc(f.fonte)+"</b>: "+f.ok+" de "+f.lidos+" no filtro"+(f.link?' (<a href="'+esc(f.link)+'" target="_blank">abrir</a>)':"")).join(" · ")+"</div>"+
+    fs.filter(f=>f.obs&&!f.erro).map(f=>'<div class="resumoF">ℹ️ '+esc(f.obs)+"</div>").join("");
 }
 function mostrar(R,quieto){
   if(!R){alertaRes("Não veio resultado.");return}
   const p=R.params,pes=p.pessoas,q=Math.max(1,pes/2),cas=pes===4?" (2 casais)":"";
-  let h='<section class="cx"><h2>Resultado · '+esc(p.origem)+" → "+esc(p.destino)+" · "+new Date(p.ida+"T12:00").toLocaleDateString("pt-BR")+" a "+new Date(p.volta+"T12:00").toLocaleDateString("pt-BR")+" · "+pes+" pessoas"+cas+'</h2><div class="resumoF">Busca feita em '+esc(R.feito)+". Voos: "+R.voos.ida_ok+" de "+R.voos.ida_total+" atendem o filtro. Hotéis: "+R.hoteis.ok_n+" de "+R.hoteis.total+" atendem o filtro.</div>";
+  let h='<section class="cx"><h2>Resultado · '+esc(p.origem)+" → "+esc(p.destino)+" · "+new Date(p.ida+"T12:00").toLocaleDateString("pt-BR")+" a "+new Date(p.volta+"T12:00").toLocaleDateString("pt-BR")+" · "+pes+" pessoas"+cas+'</h2><div class="resumoF">Busca feita em '+esc(R.feito)+". Voos: "+R.voos.ida_ok+" de "+R.voos.ida_total+" atendem o filtro. Hotéis: "+R.hoteis.ok_n+" de "+R.hoteis.total+" atendem o filtro.</div>"+resumoFontes(R);
 
   // viagem montada
   h+='<h3 style="margin:14px 0 2px">🧩 Viagem montada (voo + hotel separados)</h3>';
@@ -227,7 +238,7 @@ function mostrar(R,quieto){
   sep.forEach((c,i)=>{
     const v=R.voos.ida[c.voo],ho=R.hoteis.ok[c.hotel];
     h+='<div class="card'+(i===0?" top":"")+'"><h3>'+(i===0?"🥇 Mais barata":"🥈 2ª mais barata")+'</h3><div class="valor">'+brl(c.total)+'</div><div class="sub">total para '+pes+" pessoas · "+brl(c.total/q)+" por casal</div>"+
-      '<div class="item">✈️ <b>Voo ida e volta: '+brl(c.voo_total)+"</b> ("+brl(v.preco)+" por pessoa) "+tagImp(true)+"<br>"+vooTxt(v)+' <a href="'+esc(R.voos.link)+'" target="_blank">ver no Google Voos</a></div>'+
+      '<div class="item">✈️ <b>Voo ida e volta: '+brl(c.voo_total)+"</b> ("+brl(v.preco)+" por pessoa) "+tagImp(true)+"<br>"+vooTxt(v)+linkVoo(v,R)+"</div>"+
       '<div class="item">🏨 <b>Hotel '+R.hoteis.noites+" noites: "+brl(c.hotel_total)+"</b>"+(q>1?" ("+q+" quartos de "+brl(ho.total)+")":"")+" "+tagImp(ho.impostos==="incluídos")+"<br>"+hotelTxt(ho)+"</div></div>";
   });
 
@@ -235,7 +246,7 @@ function mostrar(R,quieto){
   if(SF){
     h+='<div class="card fora"><h3>⚠️ Mais barata de todas, mas FORA do seu filtro</h3><div class="valor">'+brl(SF.total)+'</div><div class="sub">total para '+pes+" pessoas · "+brl(SF.total/q)+" por casal</div>"+
       '<div class="motivos">Ficou de fora por: '+esc(SF.motivos.join(" · "))+"</div>"+
-      '<div class="item">✈️ <b>Voo: '+brl(SF.voo_total)+"</b> ("+brl(SF.voo.preco)+" por pessoa)<br>"+vooTxt(SF.voo)+"</div>"+
+      '<div class="item">✈️ <b>Voo: '+brl(SF.voo_total)+"</b> ("+brl(SF.voo.preco)+" por pessoa)<br>"+vooTxt(SF.voo)+linkVoo(SF.voo,R)+"</div>"+
       '<div class="item">🏨 <b>Hotel: '+brl(SF.hotel_total)+"</b><br>"+hotelTxt(SF.hotel)+"</div></div>";
   }
   // pacote
@@ -267,7 +278,7 @@ function mostrar(R,quieto){
   }
   // listas
   h+='<details><summary>✈️ Outros voos de ida dentro do filtro ('+R.voos.ida.length+")</summary><div class='lista'>"+R.voos.ida.map(v=>"<div class='l'><b>"+brl(v.preco)+"</b> por pessoa · "+vooTxt(v)+"</div>").join("")+"</div></details>";
-  h+='<details><summary>🔙 Voos de volta dentro do filtro ('+R.voos.volta_ok+")</summary><div class='lista'>"+(R.voos.volta.length?R.voos.volta.map(v=>"<div class='l'>"+vooTxt(v)+"</div>").join(""):"<div class='l'>Nenhum voo de volta no horário escolhido. O preço acima considera a volta mais em conta que o Google oferecer.</div>")+"</div><div class='sub'>O preço do Google Voos é de ida e volta; a volta exata se escolhe na hora da compra.</div></details>";
+  h+='<details><summary>🔙 Voos de volta dentro do filtro ('+R.voos.volta_ok+")</summary><div class='lista'>"+(R.voos.volta.length?R.voos.volta.map(v=>"<div class='l'>"+vooTxt(v)+"</div>").join(""):"<div class='l'>Nenhum voo de volta no horário escolhido. O preço acima considera a volta mais em conta que o Google oferecer.</div>")+"</div><div class='sub'>O preço é de ida e volta por pessoa. No Google Voos a volta exata se escolhe na hora da compra; na LATAM e na Decolar a volta escolhida aparece com 🔙.</div></details>";
   h+='<details><summary>🏨 Hotéis dentro do filtro ('+R.hoteis.ok_n+")</summary><div class='lista'>"+R.hoteis.ok.map(x=>"<div class='l'><b>"+brl(x.total*q)+"</b> "+R.hoteis.noites+" noites"+(q>1?" ("+q+" quartos)":"")+" · "+hotelTxt(x)+"</div>").join("")+"</div></details>";
   h+='<div class="sub" style="margin-top:8px">Preços do Google Voos e Google Hotéis (que juntam Booking, Trivago, sites dos hotéis e outros). Confira bagagem, regras de cancelamento e o preço final antes de comprar.</div></section>';
   $("res").innerHTML=h;
