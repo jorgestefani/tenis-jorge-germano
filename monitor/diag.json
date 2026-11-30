@@ -1,5 +1,5 @@
 {
- "quando_utc": "30/11/2026 04:09",
+ "quando_utc": "30/11/2026 16:08",
  "testes": {
   "padrao": [
    {
@@ -9,7 +9,7 @@
     "erro": "RuntimeError: o Google devolveu erro"
    },
    {
-    "erro": "AttributeError: 'NoneType' object has no attribute 'text'"
+    "erro": "RuntimeError: o Google devolveu erro"
    },
    {
     "erro": "RuntimeError: o Google devolveu erro"
