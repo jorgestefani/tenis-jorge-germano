@@ -1,5 +1,5 @@
 {
- "atualizado": "05/12/2026 10:14",
+ "atualizado": "05/12/2026 18:28",
  "config": {
   "origem": "FLN",
   "destino": "MIA",
@@ -80,7 +80,7 @@
   {
    "escalas_detalhe": [
     "BOG – El Dorado International Airport: chega 17/02 05:15, sai 17/02 07:10 (horário local) – espera 1h55",
-    "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 21:25 (horário local) – espera 5h40"
+    "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 18:00 (horário local) – espera 2h15"
    ],
    "sites": [
     "Avianca: https://www.avianca.com/br/pt",
@@ -91,47 +91,19 @@
     "Gol"
    ],
    "saida": "17/02 01:35",
-   "chegada": "17/02 23:00",
+   "chegada": "17/02 19:35",
    "hora_saida": 1,
    "paradas": 2,
    "escalas": [
     "BOG: 1.9h",
-    "GIG: 5.7h"
+    "GIG: 2.2h"
    ],
-   "espera_max_h": 5.7,
-   "duracao_h": 21.4,
+   "espera_max_h": 2.2,
+   "duracao_h": 18.0,
    "troca_aeroporto": false,
-   "chegada_hm": 23.0,
+   "chegada_hm": 19.583333333333332,
    "chega_outro_dia": false,
-   "preco": 3757
-  },
-  {
-   "escalas_detalhe": [
-    "BOG – El Dorado International Airport: chega 17/02 17:10, sai 17/02 21:25 (horário local) – espera 4h15",
-    "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 18/02 05:55, sai 18/02 08:25 (horário local) – espera 2h30"
-   ],
-   "sites": [
-    "Avianca: https://www.avianca.com/br/pt",
-    "Gol: https://www.voegol.com.br"
-   ],
-   "companhias": [
-    "Avianca",
-    "Gol"
-   ],
-   "saida": "17/02 13:20",
-   "chegada": "18/02 10:00",
-   "hora_saida": 13,
-   "paradas": 2,
-   "escalas": [
-    "BOG: 4.2h",
-    "GIG: 2.5h"
-   ],
-   "espera_max_h": 4.2,
-   "duracao_h": 20.7,
-   "troca_aeroporto": false,
-   "chegada_hm": 10.0,
-   "chega_outro_dia": true,
-   "preco": 3757
+   "preco": 2514
   },
   {
    "escalas_detalhe": [
@@ -159,7 +131,31 @@
    "troca_aeroporto": false,
    "chegada_hm": 10.0,
    "chega_outro_dia": true,
-   "preco": 4538
+   "preco": 3757
+  },
+  {
+   "escalas_detalhe": [
+    "PTY – Aeroporto Internacional Tocumen: chega 17/02 14:30, sai 17/02 15:32 (horário local) – espera 1h02"
+   ],
+   "sites": [
+    "COPA: https://www.copaair.com/pt-br"
+   ],
+   "companhias": [
+    "COPA"
+   ],
+   "saida": "17/02 11:21",
+   "chegada": "18/02 00:40",
+   "hora_saida": 11,
+   "paradas": 1,
+   "escalas": [
+    "PTY: 1.0h"
+   ],
+   "espera_max_h": 1.0,
+   "duracao_h": 13.3,
+   "troca_aeroporto": false,
+   "chegada_hm": 0.6666666666666666,
+   "chega_outro_dia": true,
+   "preco": 4920
   }
  ],
  "datas": [
@@ -172,7 +168,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 7139,
+   "menor": 7594,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -196,7 +192,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 7139
+     "preco": 7594
     }
    ],
    "volta_opcoes": [],
@@ -250,7 +246,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6767,
+   "menor": 6762,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -274,7 +270,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6767
+     "preco": 6762
     }
    ],
    "volta_opcoes": [],
@@ -328,7 +324,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 8546,
+   "menor": 8392,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -352,7 +348,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 8546
+     "preco": 8392
     }
    ],
    "volta_opcoes": [],
@@ -367,7 +363,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 7890,
+   "menor": 8221,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -391,7 +387,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 7890
+     "preco": 8221
     }
    ],
    "volta_opcoes": [],
@@ -431,30 +427,6 @@
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
      "preco": 6240
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 07/02 06:55, sai 07/02 12:35 (horário local) – espera 5h40"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "07/02 05:25",
-     "chegada": "07/02 18:55",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 5.7h"
-     ],
-     "espera_max_h": 5.7,
-     "duracao_h": 13.5,
-     "troca_aeroporto": false,
-     "chegada_hm": 18.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 6240
     }
    ],
    "volta_opcoes": [],
@@ -469,7 +441,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6660,
+   "menor": 7075,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -493,7 +465,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6660
+     "preco": 7075
     }
    ],
    "volta_opcoes": [],
@@ -508,7 +480,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6696,
+   "menor": 7241,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -532,7 +504,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6696
+     "preco": 7241
     }
    ],
    "volta_opcoes": [],
@@ -578,7 +550,7 @@
     {
      "escalas_detalhe": [
       "BOG – El Dorado International Airport: chega 17/02 05:15, sai 17/02 07:10 (horário local) – espera 1h55",
-      "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 21:25 (horário local) – espera 5h40"
+      "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 18:00 (horário local) – espera 2h15"
      ],
      "sites": [
       "Avianca: https://www.avianca.com/br/pt",
@@ -589,47 +561,19 @@
       "Gol"
      ],
      "saida": "17/02 01:35",
-     "chegada": "17/02 23:00",
+     "chegada": "17/02 19:35",
      "hora_saida": 1,
      "paradas": 2,
      "escalas": [
       "BOG: 1.9h",
-      "GIG: 5.7h"
+      "GIG: 2.2h"
      ],
-     "espera_max_h": 5.7,
-     "duracao_h": 21.4,
+     "espera_max_h": 2.2,
+     "duracao_h": 18.0,
      "troca_aeroporto": false,
-     "chegada_hm": 23.0,
+     "chegada_hm": 19.583333333333332,
      "chega_outro_dia": false,
-     "preco": 3757
-    },
-    {
-     "escalas_detalhe": [
-      "BOG – El Dorado International Airport: chega 17/02 17:10, sai 17/02 21:25 (horário local) – espera 4h15",
-      "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 18/02 05:55, sai 18/02 08:25 (horário local) – espera 2h30"
-     ],
-     "sites": [
-      "Avianca: https://www.avianca.com/br/pt",
-      "Gol: https://www.voegol.com.br"
-     ],
-     "companhias": [
-      "Avianca",
-      "Gol"
-     ],
-     "saida": "17/02 13:20",
-     "chegada": "18/02 10:00",
-     "hora_saida": 13,
-     "paradas": 2,
-     "escalas": [
-      "BOG: 4.2h",
-      "GIG: 2.5h"
-     ],
-     "espera_max_h": 4.2,
-     "duracao_h": 20.7,
-     "troca_aeroporto": false,
-     "chegada_hm": 10.0,
-     "chega_outro_dia": true,
-     "preco": 3757
+     "preco": 2514
     },
     {
      "escalas_detalhe": [
@@ -657,7 +601,31 @@
      "troca_aeroporto": false,
      "chegada_hm": 10.0,
      "chega_outro_dia": true,
-     "preco": 4538
+     "preco": 3757
+    },
+    {
+     "escalas_detalhe": [
+      "PTY – Aeroporto Internacional Tocumen: chega 17/02 14:30, sai 17/02 15:32 (horário local) – espera 1h02"
+     ],
+     "sites": [
+      "COPA: https://www.copaair.com/pt-br"
+     ],
+     "companhias": [
+      "COPA"
+     ],
+     "saida": "17/02 11:21",
+     "chegada": "18/02 00:40",
+     "hora_saida": 11,
+     "paradas": 1,
+     "escalas": [
+      "PTY: 1.0h"
+     ],
+     "espera_max_h": 1.0,
+     "duracao_h": 13.3,
+     "troca_aeroporto": false,
+     "chegada_hm": 0.6666666666666666,
+     "chega_outro_dia": true,
+     "preco": 4920
     }
    ],
    "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTE3agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
@@ -1030,60 +998,8 @@
    "dia_volta": "sexta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 4577,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 19/02 06:55, sai 19/02 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "19/02 05:25",
-     "chegada": "19/02 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 4577
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 19/02 10:10, sai 19/02 12:35 (horário local) – espera 2h25"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "19/02 08:40",
-     "chegada": "19/02 18:55",
-     "hora_saida": 8,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 2.4h"
-     ],
-     "espera_max_h": 2.4,
-     "duracao_h": 10.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 18.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 4577
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTlqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTI2agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -1093,36 +1009,8 @@
    "dia_volta": "sábado",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 4718,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 20/02 06:55, sai 20/02 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "20/02 05:25",
-     "chegada": "20/02 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 4718
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMjBqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTI3agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -1235,7 +1123,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5547,
+   "menor": 6086,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1259,7 +1147,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5547
+     "preco": 6086
     }
    ],
    "volta_opcoes": [],
@@ -1312,60 +1200,8 @@
    "dia_volta": "quinta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 4718,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 25/02 06:55, sai 25/02 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "25/02 05:25",
-     "chegada": "25/02 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 4718
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 25/02 10:10, sai 25/02 12:35 (horário local) – espera 2h25"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "25/02 08:40",
-     "chegada": "25/02 18:55",
-     "hora_saida": 8,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 2.4h"
-     ],
-     "espera_max_h": 2.4,
-     "duracao_h": 10.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 18.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 4718
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMjVqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTA0agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -1540,36 +1376,8 @@
    "dia_volta": "segunda",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5111,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 01/03 06:55, sai 01/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "01/03 05:25",
-     "chegada": "01/03 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5111
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMDFqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTA4agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -1657,60 +1465,8 @@
    "dia_volta": "quinta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5146,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 04/03 06:55, sai 04/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "04/03 05:25",
-     "chegada": "04/03 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 04/03 10:10, sai 04/03 12:35 (horário local) – espera 2h25"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "04/03 08:40",
-     "chegada": "04/03 18:55",
-     "hora_saida": 8,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 2.4h"
-     ],
-     "espera_max_h": 2.4,
-     "duracao_h": 10.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 18.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMDRqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTExagUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -1924,36 +1680,8 @@
    "dia_volta": "terça",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5595,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 09/03 06:55, sai 09/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "09/03 05:25",
-     "chegada": "09/03 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5595
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMDlqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTE2agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -2002,60 +1730,8 @@
    "dia_volta": "quinta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5146,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 11/03 06:55, sai 11/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "11/03 05:25",
-     "chegada": "11/03 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 11/03 10:10, sai 11/03 12:35 (horário local) – espera 2h25"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "11/03 08:40",
-     "chegada": "11/03 18:55",
-     "hora_saida": 8,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 2.4h"
-     ],
-     "espera_max_h": 2.4,
-     "duracao_h": 10.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 18.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTFqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTE4agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -2308,36 +1984,8 @@
    "dia_volta": "quarta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5111,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 17/03 06:55, sai 17/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "17/03 05:25",
-     "chegada": "17/03 17:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 12.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 17.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5111
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTdqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTI0agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -2347,60 +1995,8 @@
    "dia_volta": "quinta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5146,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 18/03 06:55, sai 18/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "18/03 05:25",
-     "chegada": "18/03 17:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 12.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 17.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 18/03 10:10, sai 18/03 12:35 (horário local) – espera 2h25"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "18/03 08:40",
-     "chegada": "18/03 19:55",
-     "hora_saida": 8,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 2.4h"
-     ],
-     "espera_max_h": 2.4,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 19.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMThqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTI1agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: página do Google sem os dados dos voos"
   },
   {
    "semana": 0,
@@ -2410,60 +2006,8 @@
    "dia_volta": "sexta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5146,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 19/03 06:55, sai 19/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "19/03 05:25",
-     "chegada": "19/03 17:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 12.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 17.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    },
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 19/03 10:10, sai 19/03 12:35 (horário local) – espera 2h25"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "19/03 08:40",
-     "chegada": "19/03 19:55",
-     "hora_saida": 8,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 2.4h"
-     ],
-     "espera_max_h": 2.4,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 19.916666666666668,
-     "chega_outro_dia": false,
-     "preco": 5146
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMTlqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTI2agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -2690,7 +2234,7 @@
   "de": "2027-02-01",
   "ate": "2027-03-31",
   "pesquisadas": 52,
-  "com_preco": 52
+  "com_preco": 42
  },
  "melhor": {
   "ida": "2027-02-10",
