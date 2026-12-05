@@ -1,8 +1,11 @@
 {
- "quando_utc": "05/12/2026 03:51",
+ "quando_utc": "05/12/2026 13:17",
  "testes": {
   "padrao": [
    {
+    "erro": "RuntimeError: o Google devolveu erro"
+   },
+   {
     "voos": 10,
     "menor": 4577,
     "forma": [
@@ -28,58 +31,58 @@
       "outros"
      ],
      [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
+      4919,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      5249,
+      4970,
+      "Gol+Avianca",
+      "20:15",
+      2,
+      "melhores"
+     ],
+     [
+      5328,
       "LATAM",
       "20:50",
       2,
       "melhores"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "05:25",
       1,
-      "melhores"
+      "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
+      6701,
       "Gol+American",
       "18:50",
       1,
       "outros"
      ],
      [
-      7151,
+      7259,
       "Gol+American",
       "18:55",
+      1,
+      "outros"
+     ],
+     [
+      7663,
+      "Gol+American",
+      "20:15",
       1,
       "outros"
      ]
@@ -111,58 +114,58 @@
       "outros"
      ],
      [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
+      4919,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      5249,
+      4970,
+      "Gol+Avianca",
+      "20:15",
+      2,
+      "melhores"
+     ],
+     [
+      5328,
       "LATAM",
       "20:50",
       2,
       "melhores"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "05:25",
       1,
-      "melhores"
+      "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
+      6701,
       "Gol+American",
       "18:50",
       1,
       "outros"
      ],
      [
-      7151,
+      7259,
       "Gol+American",
       "18:55",
+      1,
+      "outros"
+     ],
+     [
+      7663,
+      "Gol+American",
+      "20:15",
       1,
       "outros"
      ]
@@ -194,141 +197,58 @@
       "outros"
      ],
      [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
+      4919,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      5249,
-      "LATAM",
-      "20:50",
-      2,
-      "melhores"
-     ],
-     [
-      5266,
-      "LATAM",
-      "05:25",
-      1,
-      "melhores"
-     ],
-     [
-      5831,
-      "LATAM+Aeromexico",
-      "08:40",
-      2,
-      "outros"
-     ],
-     [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      7151,
-      "Gol+American",
-      "18:55",
-      1,
-      "outros"
-     ]
-    ]
-   },
-   {
-    "voos": 10,
-    "menor": 4577,
-    "forma": [
-     5,
-     2,
-     5,
-     5,
-     "NoneType"
-    ],
-    "lista": [
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      1,
-      "melhores"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:45",
-      1,
-      "outros"
-     ],
-     [
-      4897,
+      4970,
       "Gol+Avianca",
       "20:15",
       2,
       "melhores"
      ],
      [
-      4902,
-      "Gol+Avianca",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      5249,
+      5328,
       "LATAM",
       "20:50",
       2,
       "melhores"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "05:25",
       1,
-      "melhores"
+      "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
+      6701,
       "Gol+American",
       "18:50",
       1,
       "outros"
      ],
      [
-      7151,
+      7259,
       "Gol+American",
       "18:55",
+      1,
+      "outros"
+     ],
+     [
+      7663,
+      "Gol+American",
+      "20:15",
       1,
       "outros"
      ]
@@ -337,7 +257,7 @@
   ],
   "tfu": [
    {
-    "voos": 66,
+    "voos": 67,
     "menor": 4577,
     "forma": [
      5,
@@ -356,22 +276,15 @@
      ],
      [
       0,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      0,
       "LATAM",
       "11:35",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
       2,
       "outros"
      ],
@@ -502,317 +415,331 @@
       "outros"
      ],
      [
-      4756,
+      4827,
       "LATAM",
       "06:30",
       1,
       "outros"
      ],
      [
-      4756,
+      4827,
       "LATAM",
       "08:30",
       1,
       "outros"
      ],
      [
-      4756,
+      4827,
+      "LATAM",
+      "16:30",
+      1,
+      "outros"
+     ],
+     [
+      4827,
       "LATAM",
       "19:30",
       1,
       "outros"
      ],
      [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
+      4919,
       "Gol+Avianca",
       "06:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4919,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4970,
+      "Gol+Avianca",
+      "20:15",
+      2,
+      "melhores"
+     ],
+     [
+      4976,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      5206,
+      5170,
       "Gol+Avianca",
       "10:40",
       2,
       "outros"
      ],
      [
-      5249,
+      5328,
       "LATAM",
       "20:50",
       2,
       "melhores"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "05:25",
       1,
-      "melhores"
+      "outros"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "08:40",
       1,
       "outros"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "11:15",
       1,
       "outros"
      ],
      [
-      5831,
+      5917,
       "Gol+Aeromexico",
       "06:05",
       2,
       "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "05:25",
       2,
       "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "Gol+Aeromexico",
       "06:05",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "LATAM+Aeromexico",
       "05:25",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6505,
-      "LATAM",
-      "17:55",
-      1,
-      "outros"
-     ],
-     [
-      6578,
+      6678,
       "Gol+American",
       "06:05",
       1,
       "outros"
      ],
      [
-      6578,
+      6678,
       "Gol+American",
       "06:05",
       1,
       "outros"
      ],
      [
-      6596,
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7259,
       "Gol+American",
       "18:55",
       1,
       "outros"
      ],
      [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6911,
-      "Aerolineas Argentinas",
-      "17:05",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "12:45",
       1,
       "outros"
      ],
      [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "14:05",
       1,
       "outros"
      ],
      [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "22:05",
       1,
       "outros"
      ],
      [
-      7141,
+      7580,
       "Aerolineas Argentinas",
-      "08:05",
+      "14:05",
       1,
       "outros"
      ],
      [
-      7151,
+      7580,
+      "Aerolineas Argentinas",
+      "17:05",
+      1,
+      "outros"
+     ],
+     [
+      7663,
       "Gol+American",
       "18:55",
       1,
       "outros"
      ],
      [
-      8106,
+      7663,
+      "Gol+American",
+      "20:15",
+      1,
+      "outros"
+     ],
+     [
+      7759,
+      "LATAM",
+      "20:50",
+      1,
+      "outros"
+     ],
+     [
+      8111,
       "Gol+Air Canada",
       "11:05",
       2,
       "outros"
      ],
      [
-      9056,
+      9192,
       "Gol+Air Canada",
       "11:05",
+      2,
+      "outros"
+     ],
+     [
+      13556,
+      "Gol+Avianca",
+      "18:55",
+      2,
+      "outros"
+     ],
+     [
+      13556,
+      "Gol+Avianca",
+      "20:15",
       2,
       "outros"
      ]
     ]
    },
    {
-    "voos": 66,
+    "voos": 67,
     "menor": 4577,
     "forma": [
      5,
@@ -831,22 +758,15 @@
      ],
      [
       0,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      0,
       "LATAM",
       "11:35",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
       2,
       "outros"
      ],
@@ -977,792 +897,334 @@
       "outros"
      ],
      [
-      4756,
+      4827,
       "LATAM",
       "06:30",
       1,
       "outros"
      ],
      [
-      4756,
+      4827,
       "LATAM",
       "08:30",
       1,
       "outros"
      ],
      [
-      4756,
+      4827,
+      "LATAM",
+      "16:30",
+      1,
+      "outros"
+     ],
+     [
+      4827,
       "LATAM",
       "19:30",
       1,
       "outros"
      ],
      [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
+      4919,
       "Gol+Avianca",
       "06:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4919,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4970,
+      "Gol+Avianca",
+      "20:15",
+      2,
+      "melhores"
+     ],
+     [
+      4976,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      5206,
+      5170,
       "Gol+Avianca",
       "10:40",
       2,
       "outros"
      ],
      [
-      5249,
+      5328,
       "LATAM",
       "20:50",
       2,
       "melhores"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "05:25",
       1,
-      "melhores"
+      "outros"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "08:40",
       1,
       "outros"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "11:15",
       1,
       "outros"
      ],
      [
-      5831,
+      5917,
       "Gol+Aeromexico",
       "06:05",
       2,
       "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "05:25",
       2,
       "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "Gol+Aeromexico",
       "06:05",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "LATAM+Aeromexico",
       "05:25",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6505,
-      "LATAM",
-      "17:55",
-      1,
-      "outros"
-     ],
-     [
-      6578,
+      6678,
       "Gol+American",
       "06:05",
       1,
       "outros"
      ],
      [
-      6578,
+      6678,
       "Gol+American",
       "06:05",
       1,
       "outros"
      ],
      [
-      6596,
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7259,
       "Gol+American",
       "18:55",
       1,
       "outros"
      ],
      [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6911,
-      "Aerolineas Argentinas",
-      "17:05",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "12:45",
       1,
       "outros"
      ],
      [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "14:05",
       1,
       "outros"
      ],
      [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "22:05",
       1,
       "outros"
      ],
      [
-      7141,
+      7580,
       "Aerolineas Argentinas",
-      "08:05",
+      "14:05",
       1,
       "outros"
      ],
      [
-      7151,
+      7580,
+      "Aerolineas Argentinas",
+      "17:05",
+      1,
+      "outros"
+     ],
+     [
+      7663,
       "Gol+American",
       "18:55",
       1,
       "outros"
      ],
      [
-      8106,
+      7663,
+      "Gol+American",
+      "20:15",
+      1,
+      "outros"
+     ],
+     [
+      7759,
+      "LATAM",
+      "20:50",
+      1,
+      "outros"
+     ],
+     [
+      8111,
       "Gol+Air Canada",
       "11:05",
       2,
       "outros"
      ],
      [
-      9056,
+      9192,
       "Gol+Air Canada",
       "11:05",
+      2,
+      "outros"
+     ],
+     [
+      13556,
+      "Gol+Avianca",
+      "18:55",
+      2,
+      "outros"
+     ],
+     [
+      13556,
+      "Gol+Avianca",
+      "20:15",
       2,
       "outros"
      ]
     ]
    },
    {
-    "voos": 66,
-    "menor": 4577,
-    "forma": [
-     5,
-     2,
-     5,
-     5,
-     "NoneType"
-    ],
-    "lista": [
-     [
-      0,
-      "Gol+Avianca",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "11:35",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "18:40",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "20:10",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "05:25",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "11:25",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "13:45",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "16:30",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "18:40",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "18:40",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "18:40",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "18:40",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      1,
-      "melhores"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      1,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:10",
-      2,
-      "outros"
-     ],
-     [
-      4577,
-      "LATAM",
-      "20:45",
-      1,
-      "outros"
-     ],
-     [
-      4756,
-      "LATAM",
-      "06:30",
-      1,
-      "outros"
-     ],
-     [
-      4756,
-      "LATAM",
-      "08:30",
-      1,
-      "outros"
-     ],
-     [
-      4756,
-      "LATAM",
-      "19:30",
-      1,
-      "outros"
-     ],
-     [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "06:05",
-      2,
-      "outros"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      5206,
-      "Gol+Avianca",
-      "10:40",
-      2,
-      "outros"
-     ],
-     [
-      5249,
-      "LATAM",
-      "20:50",
-      2,
-      "melhores"
-     ],
-     [
-      5266,
-      "LATAM",
-      "05:25",
-      1,
-      "melhores"
-     ],
-     [
-      5266,
-      "LATAM",
-      "08:40",
-      1,
-      "outros"
-     ],
-     [
-      5266,
-      "LATAM",
-      "11:15",
-      1,
-      "outros"
-     ],
-     [
-      5831,
-      "Gol+Aeromexico",
-      "06:05",
-      2,
-      "outros"
-     ],
-     [
-      5831,
-      "LATAM+Aeromexico",
-      "05:25",
-      2,
-      "outros"
-     ],
-     [
-      5831,
-      "LATAM+Aeromexico",
-      "08:40",
-      2,
-      "outros"
-     ],
-     [
-      6018,
-      "Gol+Aeromexico",
-      "06:05",
-      2,
-      "outros"
-     ],
-     [
-      6018,
-      "LATAM+Aeromexico",
-      "05:25",
-      2,
-      "outros"
-     ],
-     [
-      6018,
-      "LATAM+Aeromexico",
-      "08:40",
-      2,
-      "outros"
-     ],
-     [
-      6503,
-      "Gol+United",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      6503,
-      "Gol+United",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      6503,
-      "Gol+United",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      6505,
-      "LATAM",
-      "17:55",
-      1,
-      "outros"
-     ],
-     [
-      6578,
-      "Gol+American",
-      "06:05",
-      1,
-      "outros"
-     ],
-     [
-      6578,
-      "Gol+American",
-      "06:05",
-      1,
-      "outros"
-     ],
-     [
-      6596,
-      "Gol+American",
-      "18:55",
-      1,
-      "outros"
-     ],
-     [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6911,
-      "Aerolineas Argentinas",
-      "17:05",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7124,
-      "Aerolineas Argentinas",
-      "12:45",
-      1,
-      "outros"
-     ],
-     [
-      7124,
-      "Aerolineas Argentinas",
-      "14:05",
-      1,
-      "outros"
-     ],
-     [
-      7124,
-      "Aerolineas Argentinas",
-      "22:05",
-      1,
-      "outros"
-     ],
-     [
-      7141,
-      "Aerolineas Argentinas",
-      "08:05",
-      1,
-      "outros"
-     ],
-     [
-      7151,
-      "Gol+American",
-      "18:55",
-      1,
-      "outros"
-     ],
-     [
-      8106,
-      "Gol+Air Canada",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      9056,
-      "Gol+Air Canada",
-      "11:05",
-      2,
-      "outros"
-     ]
-    ]
+    "erro": "RuntimeError: o Google devolveu erro"
    },
    {
-    "voos": 66,
+    "voos": 67,
     "menor": 4577,
     "forma": [
      5,
@@ -1781,22 +1243,15 @@
      ],
      [
       0,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      0,
       "LATAM",
       "11:35",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
-      2,
-      "outros"
-     ],
-     [
-      0,
-      "LATAM",
-      "13:55",
       2,
       "outros"
      ],
@@ -1927,310 +1382,324 @@
       "outros"
      ],
      [
-      4756,
+      4827,
       "LATAM",
       "06:30",
       1,
       "outros"
      ],
      [
-      4756,
+      4827,
       "LATAM",
       "08:30",
       1,
       "outros"
      ],
      [
-      4756,
+      4827,
+      "LATAM",
+      "16:30",
+      1,
+      "outros"
+     ],
+     [
+      4827,
       "LATAM",
       "19:30",
       1,
       "outros"
      ],
      [
-      4897,
-      "Gol+Avianca",
-      "20:15",
-      2,
-      "melhores"
-     ],
-     [
-      4902,
+      4919,
       "Gol+Avianca",
       "06:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4919,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4970,
+      "Gol+Avianca",
+      "20:15",
+      2,
+      "melhores"
+     ],
+     [
+      4976,
       "Gol+Avianca",
       "11:05",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
+      4976,
       "Gol+Avianca",
       "18:50",
       2,
       "outros"
      ],
      [
-      4902,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      5206,
+      5170,
       "Gol+Avianca",
       "10:40",
       2,
       "outros"
      ],
      [
-      5249,
+      5328,
       "LATAM",
       "20:50",
       2,
       "melhores"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "05:25",
       1,
-      "melhores"
+      "outros"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "08:40",
       1,
       "outros"
      ],
      [
-      5266,
+      5346,
       "LATAM",
       "11:15",
       1,
       "outros"
      ],
      [
-      5831,
+      5917,
       "Gol+Aeromexico",
       "06:05",
       2,
       "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "05:25",
       2,
       "outros"
      ],
      [
-      5831,
+      5917,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "Gol+Aeromexico",
       "06:05",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "LATAM+Aeromexico",
       "05:25",
       2,
       "outros"
      ],
      [
-      6018,
+      6109,
       "LATAM+Aeromexico",
       "08:40",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6503,
+      6602,
       "Gol+United",
       "18:50",
       2,
       "outros"
      ],
      [
-      6505,
-      "LATAM",
-      "17:55",
-      1,
-      "outros"
-     ],
-     [
-      6578,
+      6678,
       "Gol+American",
       "06:05",
       1,
       "outros"
      ],
      [
-      6578,
+      6678,
       "Gol+American",
       "06:05",
       1,
       "outros"
      ],
      [
-      6596,
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      6701,
+      "Gol+American",
+      "18:50",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7128,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      7259,
       "Gol+American",
       "18:55",
       1,
       "outros"
      ],
      [
-      6596,
-      "Gol+American",
-      "20:15",
-      1,
-      "melhores"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6601,
-      "Gol+American",
-      "18:50",
-      1,
-      "outros"
-     ],
-     [
-      6911,
-      "Aerolineas Argentinas",
-      "17:05",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7021,
-      "Gol+American",
-      "16:20",
-      1,
-      "outros"
-     ],
-     [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "12:45",
       1,
       "outros"
      ],
      [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "14:05",
       1,
       "outros"
      ],
      [
-      7124,
+      7523,
       "Aerolineas Argentinas",
       "22:05",
       1,
       "outros"
      ],
      [
-      7141,
+      7580,
       "Aerolineas Argentinas",
-      "08:05",
+      "14:05",
       1,
       "outros"
      ],
      [
-      7151,
+      7580,
+      "Aerolineas Argentinas",
+      "17:05",
+      1,
+      "outros"
+     ],
+     [
+      7663,
       "Gol+American",
       "18:55",
       1,
       "outros"
      ],
      [
-      8106,
+      7663,
+      "Gol+American",
+      "20:15",
+      1,
+      "outros"
+     ],
+     [
+      7759,
+      "LATAM",
+      "20:50",
+      1,
+      "outros"
+     ],
+     [
+      8111,
       "Gol+Air Canada",
       "11:05",
       2,
       "outros"
      ],
      [
-      9056,
+      9192,
       "Gol+Air Canada",
       "11:05",
+      2,
+      "outros"
+     ],
+     [
+      13556,
+      "Gol+Avianca",
+      "18:55",
+      2,
+      "outros"
+     ],
+     [
+      13556,
+      "Gol+Avianca",
+      "20:15",
       2,
       "outros"
      ]
