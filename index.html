@@ -21,5 +21,12 @@ Error generating stack: `+a.message+`
   </head>
   <body>
     <div id="root"></div>
-  </body>
+  <script>
+(function(){var a=document.createElement('a');a.href='raquete/';a.id='rq-link';a.innerHTML='\ud83d\udcf1 <b>NOVO:</b> Modo Raquete \u2014 jogue balan\u00e7ando o iPhone \u2192';
+a.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:9999;padding:9px 15px;border-radius:999px;background:linear-gradient(90deg,#e11d48,#f97316);color:#fff;font:600 13px/1.2 Outfit,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 22px rgba(239,68,68,.45);white-space:nowrap;display:none";
+document.body.appendChild(a);
+function chk(){var on=false,b=document.querySelectorAll('button');for(var i=0;i<b.length;i++){if(/ENTRAR NA QUADRA/i.test(b[i].textContent)){on=true;break}}a.style.display=on?'block':'none'}
+setInterval(chk,700);chk();})();
+</script>
+</body>
 </html>
