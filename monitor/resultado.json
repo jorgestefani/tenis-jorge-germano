@@ -1,5 +1,5 @@
 {
- "atualizado": "09/12/2026 20:23",
+ "atualizado": "10/12/2026 08:32",
  "config": {
   "origem": "FLN",
   "destino": "MIA",
@@ -47,7 +47,7 @@
  },
  "ida_data": "2027-02-10",
  "volta_data": "2027-02-17",
- "total_ida": 10,
+ "total_ida": 9,
  "total_volta": 11,
  "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTE3agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL",
  "ida": [
@@ -73,7 +73,7 @@
    "troca_aeroporto": false,
    "chegada_hm": 16.666666666666668,
    "chega_outro_dia": false,
-   "preco": 4638
+   "preco": 4571
   }
  ],
  "volta": [
@@ -99,35 +99,7 @@
    "troca_aeroporto": false,
    "chegada_hm": 0.6666666666666666,
    "chega_outro_dia": true,
-   "preco": 2492
-  },
-  {
-   "escalas_detalhe": [
-    "BOG – El Dorado International Airport: chega 17/02 05:15, sai 17/02 07:10 (horário local) – espera 1h55",
-    "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 18:00 (horário local) – espera 2h15"
-   ],
-   "sites": [
-    "Avianca: https://www.avianca.com/br/pt",
-    "Gol: https://www.voegol.com.br"
-   ],
-   "companhias": [
-    "Avianca",
-    "Gol"
-   ],
-   "saida": "17/02 01:35",
-   "chegada": "17/02 19:35",
-   "hora_saida": 1,
-   "paradas": 2,
-   "escalas": [
-    "BOG: 1.9h",
-    "GIG: 2.2h"
-   ],
-   "espera_max_h": 2.2,
-   "duracao_h": 18.0,
-   "troca_aeroporto": false,
-   "chegada_hm": 19.583333333333332,
-   "chega_outro_dia": false,
-   "preco": 2503
+   "preco": 2493
   },
   {
    "escalas_detalhe": [
@@ -155,7 +127,35 @@
    "troca_aeroporto": false,
    "chegada_hm": 10.0,
    "chega_outro_dia": true,
-   "preco": 3741
+   "preco": 3743
+  },
+  {
+   "escalas_detalhe": [
+    "BOG – El Dorado International Airport: chega 17/02 05:15, sai 17/02 07:10 (horário local) – espera 1h55",
+    "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 21:25 (horário local) – espera 5h40"
+   ],
+   "sites": [
+    "Avianca: https://www.avianca.com/br/pt",
+    "Gol: https://www.voegol.com.br"
+   ],
+   "companhias": [
+    "Avianca",
+    "Gol"
+   ],
+   "saida": "17/02 01:35",
+   "chegada": "17/02 23:00",
+   "hora_saida": 1,
+   "paradas": 2,
+   "escalas": [
+    "BOG: 1.9h",
+    "GIG: 5.7h"
+   ],
+   "espera_max_h": 5.7,
+   "duracao_h": 21.4,
+   "troca_aeroporto": false,
+   "chegada_hm": 23.0,
+   "chega_outro_dia": false,
+   "preco": 3867
   }
  ],
  "datas": [
@@ -168,7 +168,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 8677,
+   "menor": 8549,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -192,7 +192,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 8677
+     "preco": 8549
     }
    ],
    "volta_opcoes": [],
@@ -207,7 +207,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 8239,
+   "menor": 8429,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -231,7 +231,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 8239
+     "preco": 8429
     }
    ],
    "volta_opcoes": [],
@@ -246,7 +246,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6717,
+   "menor": 6077,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -270,7 +270,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6717
+     "preco": 6077
     }
    ],
    "volta_opcoes": [],
@@ -285,7 +285,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6862,
+   "menor": 6760,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -309,7 +309,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6862
+     "preco": 6760
     }
    ],
    "volta_opcoes": [],
@@ -324,7 +324,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 7657,
+   "menor": 7300,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -348,7 +348,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 7657
+     "preco": 7300
     },
     {
      "escalas_detalhe": [
@@ -372,7 +372,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 7980
+     "preco": 7861
     }
    ],
    "volta_opcoes": [],
@@ -387,7 +387,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 9056,
+   "menor": 8921,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -411,7 +411,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 9056
+     "preco": 8921
     }
    ],
    "volta_opcoes": [],
@@ -425,36 +425,8 @@
    "dia_volta": "domingo",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 4881,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 07/02 06:55, sai 07/02 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "07/02 05:25",
-     "chegada": "07/02 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 4881
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMDdqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTE0agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: o Google devolveu erro"
   },
   {
    "semana": 0,
@@ -465,7 +437,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 7489,
+   "menor": 7413,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -489,7 +461,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 7489
+     "preco": 7413
     }
    ],
    "volta_opcoes": [],
@@ -504,7 +476,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 7340,
+   "menor": 7231,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -528,7 +500,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 7340
+     "preco": 7231
     }
    ],
    "volta_opcoes": [],
@@ -543,7 +515,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -567,7 +539,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [
@@ -593,35 +565,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 0.6666666666666666,
      "chega_outro_dia": true,
-     "preco": 2492
-    },
-    {
-     "escalas_detalhe": [
-      "BOG – El Dorado International Airport: chega 17/02 05:15, sai 17/02 07:10 (horário local) – espera 1h55",
-      "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 18:00 (horário local) – espera 2h15"
-     ],
-     "sites": [
-      "Avianca: https://www.avianca.com/br/pt",
-      "Gol: https://www.voegol.com.br"
-     ],
-     "companhias": [
-      "Avianca",
-      "Gol"
-     ],
-     "saida": "17/02 01:35",
-     "chegada": "17/02 19:35",
-     "hora_saida": 1,
-     "paradas": 2,
-     "escalas": [
-      "BOG: 1.9h",
-      "GIG: 2.2h"
-     ],
-     "espera_max_h": 2.2,
-     "duracao_h": 18.0,
-     "troca_aeroporto": false,
-     "chegada_hm": 19.583333333333332,
-     "chega_outro_dia": false,
-     "preco": 2503
+     "preco": 2493
     },
     {
      "escalas_detalhe": [
@@ -649,7 +593,35 @@
      "troca_aeroporto": false,
      "chegada_hm": 10.0,
      "chega_outro_dia": true,
-     "preco": 3741
+     "preco": 3743
+    },
+    {
+     "escalas_detalhe": [
+      "BOG – El Dorado International Airport: chega 17/02 05:15, sai 17/02 07:10 (horário local) – espera 1h55",
+      "GIG – Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim: chega 17/02 15:45, sai 17/02 21:25 (horário local) – espera 5h40"
+     ],
+     "sites": [
+      "Avianca: https://www.avianca.com/br/pt",
+      "Gol: https://www.voegol.com.br"
+     ],
+     "companhias": [
+      "Avianca",
+      "Gol"
+     ],
+     "saida": "17/02 01:35",
+     "chegada": "17/02 23:00",
+     "hora_saida": 1,
+     "paradas": 2,
+     "escalas": [
+      "BOG: 1.9h",
+      "GIG: 5.7h"
+     ],
+     "espera_max_h": 5.7,
+     "duracao_h": 21.4,
+     "troca_aeroporto": false,
+     "chegada_hm": 23.0,
+     "chega_outro_dia": false,
+     "preco": 3867
     }
    ],
    "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTBqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTE3agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
@@ -663,7 +635,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -687,7 +659,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -702,7 +674,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -726,7 +698,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -741,7 +713,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -765,7 +737,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -780,7 +752,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -804,7 +776,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     },
     {
      "escalas_detalhe": [
@@ -828,7 +800,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -842,8 +814,36 @@
    "dia_volta": "segunda",
    "noites": 7,
    "flex": true,
-   "status": "erro",
-   "erro": "RuntimeError: o Google devolveu erro"
+   "status": "ok",
+   "menor": 4571,
+   "opcoes": [
+    {
+     "escalas_detalhe": [
+      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 15/02 06:55, sai 15/02 10:15 (horário local) – espera 3h20"
+     ],
+     "sites": [
+      "LATAM: https://www.latamairlines.com/br/pt"
+     ],
+     "companhias": [
+      "LATAM"
+     ],
+     "saida": "15/02 05:25",
+     "chegada": "15/02 16:40",
+     "hora_saida": 5,
+     "paradas": 1,
+     "escalas": [
+      "GRU: 3.3h"
+     ],
+     "espera_max_h": 3.3,
+     "duracao_h": 11.2,
+     "troca_aeroporto": false,
+     "chegada_hm": 16.666666666666668,
+     "chega_outro_dia": false,
+     "preco": 4571
+    }
+   ],
+   "volta_opcoes": [],
+   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTVqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAyLTIyagUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
   },
   {
    "semana": 0,
@@ -854,7 +854,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5750,
+   "menor": 6312,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -878,7 +878,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5750
+     "preco": 6312
     }
    ],
    "volta_opcoes": [],
@@ -893,7 +893,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -917,7 +917,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -932,7 +932,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -956,7 +956,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     },
     {
      "escalas_detalhe": [
@@ -980,7 +980,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -995,7 +995,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4638,
+   "menor": 4571,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1019,7 +1019,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     },
     {
      "escalas_detalhe": [
@@ -1043,7 +1043,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4638
+     "preco": 4571
     }
    ],
    "volta_opcoes": [],
@@ -1058,7 +1058,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5302,
+   "menor": 5224,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1082,7 +1082,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5302
+     "preco": 5224
     }
    ],
    "volta_opcoes": [],
@@ -1097,7 +1097,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4927,
+   "menor": 4855,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1121,7 +1121,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4927
+     "preco": 4855
     },
     {
      "escalas_detalhe": [
@@ -1145,7 +1145,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4927
+     "preco": 4855
     }
    ],
    "volta_opcoes": [],
@@ -1159,8 +1159,36 @@
    "dia_volta": "segunda",
    "noites": 7,
    "flex": true,
-   "status": "erro",
-   "erro": "RuntimeError: o Google devolveu erro"
+   "status": "ok",
+   "menor": 4855,
+   "opcoes": [
+    {
+     "escalas_detalhe": [
+      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 22/02 06:55, sai 22/02 10:15 (horário local) – espera 3h20"
+     ],
+     "sites": [
+      "LATAM: https://www.latamairlines.com/br/pt"
+     ],
+     "companhias": [
+      "LATAM"
+     ],
+     "saida": "22/02 05:25",
+     "chegada": "22/02 16:40",
+     "hora_saida": 5,
+     "paradas": 1,
+     "escalas": [
+      "GRU: 3.3h"
+     ],
+     "espera_max_h": 3.3,
+     "duracao_h": 11.2,
+     "troca_aeroporto": false,
+     "chegada_hm": 16.666666666666668,
+     "chega_outro_dia": false,
+     "preco": 4855
+    }
+   ],
+   "volta_opcoes": [],
+   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMjJqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTAxagUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
   },
   {
    "semana": 0,
@@ -1171,7 +1199,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6168,
+   "menor": 6077,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1195,7 +1223,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6168
+     "preco": 6077
     }
    ],
    "volta_opcoes": [],
@@ -1210,7 +1238,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4891,
+   "menor": 4819,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1234,7 +1262,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4891
+     "preco": 4819
     }
    ],
    "volta_opcoes": [],
@@ -1249,7 +1277,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4739,
+   "menor": 4706,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1273,7 +1301,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     },
     {
      "escalas_detalhe": [
@@ -1297,7 +1325,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     }
    ],
    "volta_opcoes": [],
@@ -1312,7 +1340,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4739,
+   "menor": 4706,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1336,7 +1364,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     },
     {
      "escalas_detalhe": [
@@ -1360,7 +1388,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     }
    ],
    "volta_opcoes": [],
@@ -1375,7 +1403,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4739,
+   "menor": 4706,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1399,7 +1427,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     }
    ],
    "volta_opcoes": [],
@@ -1414,7 +1442,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 4739,
+   "menor": 4706,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1438,7 +1466,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     },
     {
      "escalas_detalhe": [
@@ -1462,7 +1490,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 4739
+     "preco": 4706
     }
    ],
    "volta_opcoes": [],
@@ -1477,7 +1505,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5103,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1501,7 +1529,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5103
     }
    ],
    "volta_opcoes": [],
@@ -1555,7 +1583,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5103,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1579,7 +1607,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5103
     }
    ],
    "volta_opcoes": [],
@@ -1594,7 +1622,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1618,7 +1646,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     },
     {
      "escalas_detalhe": [
@@ -1642,7 +1670,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -1657,7 +1685,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5103,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1681,7 +1709,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5103
     },
     {
      "escalas_detalhe": [
@@ -1705,7 +1733,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5103
     }
    ],
    "volta_opcoes": [],
@@ -1720,7 +1748,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1744,7 +1772,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -1759,7 +1787,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1783,7 +1811,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     },
     {
      "escalas_detalhe": [
@@ -1807,7 +1835,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -1822,7 +1850,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1846,7 +1874,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -1861,8 +1889,35 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5671,
+   "menor": 6130,
    "opcoes": [
+    {
+     "escalas_detalhe": [
+      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 09/03 06:55, sai 09/03 08:30 (horário local) – espera 1h35",
+      "MEX – Mexico City International Airport Benito Juárez: chega 09/03 14:50, sai 09/03 19:30 (horário local) – espera 4h40"
+     ],
+     "sites": [
+      "LATAM: https://www.latamairlines.com/br/pt"
+     ],
+     "companhias": [
+      "LATAM",
+      "Aeromexico"
+     ],
+     "saida": "09/03 05:25",
+     "chegada": "09/03 23:53",
+     "hora_saida": 5,
+     "paradas": 2,
+     "escalas": [
+      "GRU: 1.6h",
+      "MEX: 4.7h"
+     ],
+     "espera_max_h": 4.7,
+     "duracao_h": 18.5,
+     "troca_aeroporto": false,
+     "chegada_hm": 23.883333333333333,
+     "chega_outro_dia": false,
+     "preco": 6130
+    },
     {
      "escalas_detalhe": [
       "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 09/03 06:55, sai 09/03 10:15 (horário local) – espera 3h20"
@@ -1885,7 +1940,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5671
+     "preco": 6132
     }
    ],
    "volta_opcoes": [],
@@ -1900,7 +1955,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -1924,7 +1979,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -1941,30 +1996,6 @@
    "status": "ok",
    "menor": 5216,
    "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 11/03 06:55, sai 11/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "11/03 05:25",
-     "chegada": "11/03 16:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 11.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 16.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5216
-    },
     {
      "escalas_detalhe": [
       "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 11/03 10:10, sai 11/03 12:35 (horário local) – espera 2h25"
@@ -1988,6 +2019,30 @@
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
      "preco": 5216
+    },
+    {
+     "escalas_detalhe": [
+      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 11/03 06:55, sai 11/03 10:15 (horário local) – espera 3h20"
+     ],
+     "sites": [
+      "LATAM: https://www.latamairlines.com/br/pt"
+     ],
+     "companhias": [
+      "LATAM"
+     ],
+     "saida": "11/03 05:25",
+     "chegada": "11/03 16:40",
+     "hora_saida": 5,
+     "paradas": 1,
+     "escalas": [
+      "GRU: 3.3h"
+     ],
+     "espera_max_h": 3.3,
+     "duracao_h": 11.2,
+     "troca_aeroporto": false,
+     "chegada_hm": 16.666666666666668,
+     "chega_outro_dia": false,
+     "preco": 5216
     }
    ],
    "volta_opcoes": [],
@@ -2002,7 +2057,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2026,7 +2081,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 16.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     },
     {
      "escalas_detalhe": [
@@ -2050,7 +2105,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 18.916666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -2104,7 +2159,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2128,7 +2183,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 17.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     },
     {
      "escalas_detalhe": [
@@ -2152,7 +2207,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 19.916666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -2167,7 +2222,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2191,7 +2246,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 17.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -2284,7 +2339,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2308,7 +2363,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 17.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     },
     {
      "escalas_detalhe": [
@@ -2332,7 +2387,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 19.916666666666668,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -2347,7 +2402,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5180,
+   "menor": 5103,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2371,7 +2426,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 17.666666666666668,
      "chega_outro_dia": false,
-     "preco": 5180
+     "preco": 5103
     },
     {
      "escalas_detalhe": [
@@ -2409,8 +2464,36 @@
    "dia_volta": "sábado",
    "noites": 7,
    "flex": true,
-   "status": "erro",
-   "erro": "RuntimeError: o Google devolveu erro"
+   "status": "ok",
+   "menor": 6774,
+   "opcoes": [
+    {
+     "escalas_detalhe": [
+      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 20/03 06:55, sai 20/03 10:15 (horário local) – espera 3h20"
+     ],
+     "sites": [
+      "LATAM: https://www.latamairlines.com/br/pt"
+     ],
+     "companhias": [
+      "LATAM"
+     ],
+     "saida": "20/03 05:25",
+     "chegada": "20/03 17:40",
+     "hora_saida": 5,
+     "paradas": 1,
+     "escalas": [
+      "GRU: 3.3h"
+     ],
+     "espera_max_h": 3.3,
+     "duracao_h": 12.2,
+     "troca_aeroporto": false,
+     "chegada_hm": 17.666666666666668,
+     "chega_outro_dia": false,
+     "preco": 6774
+    }
+   ],
+   "volta_opcoes": [],
+   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMjBqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTI3agUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
   },
   {
    "semana": 0,
@@ -2421,7 +2504,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 6399,
+   "menor": 6305,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2445,7 +2528,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 17.666666666666668,
      "chega_outro_dia": false,
-     "preco": 6399
+     "preco": 6305
     },
     {
      "escalas_detalhe": [
@@ -2469,7 +2552,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 19.916666666666668,
      "chega_outro_dia": false,
-     "preco": 6399
+     "preco": 6305
     }
    ],
    "volta_opcoes": [],
@@ -2523,7 +2606,7 @@
    "noites": 7,
    "flex": true,
    "status": "ok",
-   "menor": 5216,
+   "menor": 5139,
    "opcoes": [
     {
      "escalas_detalhe": [
@@ -2547,7 +2630,7 @@
      "troca_aeroporto": false,
      "chegada_hm": 17.75,
      "chega_outro_dia": false,
-     "preco": 5216
+     "preco": 5139
     }
    ],
    "volta_opcoes": [],
@@ -2561,36 +2644,8 @@
    "dia_volta": "quarta",
    "noites": 7,
    "flex": true,
-   "status": "ok",
-   "menor": 5216,
-   "opcoes": [
-    {
-     "escalas_detalhe": [
-      "GRU – Aeroporto Internacional de São Paulo/Guarulhos–Governador André Franco Montoro: chega 24/03 06:55, sai 24/03 10:15 (horário local) – espera 3h20"
-     ],
-     "sites": [
-      "LATAM: https://www.latamairlines.com/br/pt"
-     ],
-     "companhias": [
-      "LATAM"
-     ],
-     "saida": "24/03 05:25",
-     "chegada": "24/03 17:40",
-     "hora_saida": 5,
-     "paradas": 1,
-     "escalas": [
-      "GRU: 3.3h"
-     ],
-     "espera_max_h": 3.3,
-     "duracao_h": 12.2,
-     "troca_aeroporto": false,
-     "chegada_hm": 17.666666666666668,
-     "chega_outro_dia": false,
-     "preco": 5216
-    }
-   ],
-   "volta_opcoes": [],
-   "link_google_flights": "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMjRqBRIDRkxOcgUSA01JQRoaEgoyMDI3LTAzLTMxagUSA01JQXIFEgNGTE5CAQFIAZgBAQ==&hl=pt-BR&curr=BRL"
+   "status": "erro",
+   "erro": "RuntimeError: página do Google sem os dados dos voos"
   }
  ],
  "flex": {
@@ -2598,7 +2653,7 @@
   "de": "2027-02-01",
   "ate": "2027-03-31",
   "pesquisadas": 52,
-  "com_preco": 49
+  "com_preco": 50
  },
  "melhor": {
   "ida": "2027-02-10",
@@ -2607,7 +2662,7 @@
   "dia_volta": "quarta",
   "semana": 0,
   "noites": 7,
-  "preco": 4638,
+  "preco": 4571,
   "companhias": [
    "LATAM"
   ],
