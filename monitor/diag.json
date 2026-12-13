@@ -1,5 +1,5 @@
 {
- "quando_utc": "13/12/2026 04:18",
+ "quando_utc": "13/12/2026 19:37",
  "testes": {
   "padrao": [
    {
@@ -9,15 +9,95 @@
     "erro": "AttributeError: 'NoneType' object has no attribute 'text'"
    },
    {
-    "erro": "AttributeError: 'NoneType' object has no attribute 'text'"
+    "erro": "RuntimeError: o Google devolveu erro"
    },
    {
-    "erro": "AttributeError: 'NoneType' object has no attribute 'text'"
+    "voos": 10,
+    "menor": 4596,
+    "forma": [
+     5,
+     2,
+     5,
+     5,
+     "NoneType"
+    ],
+    "lista": [
+     [
+      4596,
+      "LATAM",
+      "20:50",
+      2,
+      "melhores"
+     ],
+     [
+      4614,
+      "LATAM",
+      "20:10",
+      1,
+      "melhores"
+     ],
+     [
+      4614,
+      "LATAM",
+      "20:45",
+      1,
+      "outros"
+     ],
+     [
+      5011,
+      "Gol+Avianca",
+      "20:15",
+      2,
+      "melhores"
+     ],
+     [
+      5016,
+      "Gol+Avianca",
+      "06:05",
+      2,
+      "outros"
+     ],
+     [
+      5016,
+      "Gol+Avianca",
+      "11:05",
+      2,
+      "outros"
+     ],
+     [
+      5371,
+      "LATAM",
+      "20:50",
+      2,
+      "outros"
+     ],
+     [
+      5389,
+      "LATAM",
+      "05:25",
+      1,
+      "melhores"
+     ],
+     [
+      5967,
+      "LATAM+Aeromexico",
+      "08:40",
+      2,
+      "outros"
+     ],
+     [
+      7180,
+      "Gol+American",
+      "18:55",
+      1,
+      "outros"
+     ]
+    ]
    }
   ],
   "tfu": [
    {
-    "voos": 66,
+    "voos": 69,
     "menor": 4596,
     "forma": [
      5,
@@ -168,13 +248,6 @@
       "outros"
      ],
      [
-      4901,
-      "Gol+Avianca",
-      "06:05",
-      2,
-      "outros"
-     ],
-     [
       4912,
       "LATAM",
       "17:55",
@@ -196,70 +269,70 @@
       "outros"
      ],
      [
-      4958,
-      "Gol+Avianca",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      4958,
-      "Gol+Avianca",
-      "11:05",
-      2,
-      "outros"
-     ],
-     [
-      4958,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      4958,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      4958,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      4958,
-      "Gol+Avianca",
-      "18:50",
-      2,
-      "outros"
-     ],
-     [
-      5010,
+      5011,
       "Gol+Avianca",
       "20:15",
       2,
       "melhores"
      ],
      [
-      5010,
+      5011,
       "Gol+Avianca",
       "20:15",
       2,
       "outros"
      ],
      [
-      5010,
+      5016,
       "Gol+Avianca",
-      "20:15",
+      "06:05",
       2,
       "outros"
      ],
      [
-      5010,
+      5016,
+      "Gol+Avianca",
+      "11:05",
+      2,
+      "outros"
+     ],
+     [
+      5073,
+      "Gol+Avianca",
+      "11:05",
+      2,
+      "outros"
+     ],
+     [
+      5073,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      5073,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      5073,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      5073,
+      "Gol+Avianca",
+      "18:50",
+      2,
+      "outros"
+     ],
+     [
+      5125,
       "Gol+Avianca",
       "20:15",
       2,
@@ -336,17 +409,10 @@
       "outros"
      ],
      [
-      6217,
-      "LATAM+Delta",
-      "17:55",
-      2,
-      "outros"
-     ],
-     [
-      6217,
-      "LATAM+Delta",
-      "17:55",
-      2,
+      6405,
+      "LATAM",
+      "14:25",
+      1,
       "outros"
      ],
      [
@@ -394,7 +460,21 @@
      [
       6732,
       "Gol+American",
-      "12:15",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      6732,
+      "Gol+American",
+      "16:20",
+      1,
+      "outros"
+     ],
+     [
+      6732,
+      "Gol+American",
+      "16:20",
       1,
       "outros"
      ],
@@ -430,6 +510,13 @@
       7185,
       "Gol+American",
       "18:50",
+      1,
+      "outros"
+     ],
+     [
+      7731,
+      "Gol+American",
+      "12:15",
       1,
       "outros"
      ],
@@ -483,16 +570,30 @@
       "outros"
      ],
      [
-      13667,
-      "Gol+Avianca",
-      "18:55",
+      13682,
+      "LATAM",
+      "14:25",
       2,
+      "outros"
+     ],
+     [
+      13682,
+      "LATAM",
+      "17:55",
+      2,
+      "outros"
+     ],
+     [
+      14406,
+      "LATAM",
+      "10:30",
+      1,
       "outros"
      ]
     ]
    },
    {
-    "erro": "RuntimeError: o Google devolveu erro"
+    "erro": "AttributeError: 'NoneType' object has no attribute 'text'"
    },
    {
     "erro": "RuntimeError: o Google devolveu erro"
