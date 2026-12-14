@@ -12,7 +12,7 @@ const PX_PER_MM = 6.4;      // pontos de tela por mm no iPhone (aprox.)
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 80, auto: '1' };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 80, auto: '1', rot: 'auto' };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
 function bindCfg(id, key, fmt, num = true) {
@@ -31,6 +31,7 @@ bindCfg('cfgAssist', 'assist', (v) => v, false);
 bindCfg('cfgIpd', 'ipd', (v) => v + ' mm');
 bindCfg('cfgFov', 'fov', (v) => v + '°');
 bindCfg('cfgAuto', 'auto', (v) => v, false);
+bindCfg('cfgRot', 'rot', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 
 // ---------------------------------------------------------------- cena
@@ -256,7 +257,19 @@ let devOri = null, gotOri = false;
 window.addEventListener('deviceorientation', (e) => { if (e.alpha != null) { devOri = e; gotOri = true; } });
 const headQ = new THREE.Quaternion(), headYaw = new THREE.Quaternion(), tmpQ = new THREE.Quaternion();
 const qx90 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), zee = new THREE.Vector3(0, 0, 1), eul = new THREE.Euler();
-const screenAngle = () => (screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0));
+const realAngle = () => (screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0));
+// quando a tela está travada em pé, a página mesma gira a imagem (vrRot = 90 ou -90)
+let vrRot = 0;
+const screenAngle = () => (vrRot ? vrRot : realAngle());
+// lado para onde o celular está deitado, pela gravidade: 90 = topo para a esquerda, -90 = topo para a direita
+function guessRot() {
+  if (cfg.rot === '90') return 90;
+  if (cfg.rot === '-90') return -90;
+  if (!devOri || devOri.beta == null || devOri.gamma == null) return 90;
+  const upx = -Math.sin(devOri.gamma * DEG) * Math.cos(devOri.beta * DEG);
+  if (Math.abs(upx) < 0.5) return vrRot || 90;   // celular muito inclinado: mantém como está
+  return upx > 0 ? 90 : -90;
+}
 function readHead(out) {
   if (!devOri) { out.setFromEuler(eul.set(-8 * DEG, 0, 0, 'YXZ')); return; }
   eul.set(devOri.beta * DEG, devOri.alpha * DEG, -devOri.gamma * DEG, 'YXZ');
@@ -576,6 +589,14 @@ function updateRacket(now, dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  try { frameBody(now, dt); } catch (e) { showErr(e); }
+}
+let errShown = false;
+function showErr(e) {
+  if (errShown) return; errShown = true;
+  const d = $('err'); if (d) { d.textContent = 'Erro: ' + (e && e.message ? e.message : e) + ' (toque para fechar)'; d.style.display = 'block'; }
+}
+function frameBody(now, dt) {
   updateRacket(now, dt);
   if (vr || demo) {
     if (B.state === 'idle' || (B.state === 'done' && now > B.next)) { B.state = 'wait'; B.next = now + cfg.interval * 1000 - 1100; ball.visible = false; shadow.visible = false; }
@@ -596,10 +617,20 @@ function frame(now) {
   if (marker.visible) marker.material.opacity = Math.max(0, marker.material.opacity - dt * 0.25); else marker.material.opacity = 1;
   render();
 }
-let lastW = 0, lastH = 0;
+let lastW = 0, lastH = 0, vrRotT = 0;
+let lastRot = 0;
+function applyRot(rot, sw, sh) {
+  const st = canvas.style;
+  if (!rot) { st.width = '100%'; st.height = '100%'; st.transformOrigin = ''; st.transform = ''; return; }
+  st.width = sh + 'px'; st.height = sw + 'px'; st.transformOrigin = '0 0';
+  st.transform = rot > 0 ? `translate(${sw}px,0) rotate(90deg)` : `translate(0,${sh}px) rotate(-90deg)`;
+}
 function render() {
-  const W = window.innerWidth, H = window.innerHeight;
-  if (W !== lastW || H !== lastH) { renderer.setSize(W, H, false); lastW = W; lastH = H; }
+  const sw = window.innerWidth, sh = window.innerHeight;
+  // no óculos com a tela em pé (rotação travada), desenha deitado e gira o quadro
+  if (vr && sh > sw) { if (!vrRot || (cfg.rot === 'auto' && performance.now() - vrRotT > 1500)) { vrRot = guessRot(); vrRotT = performance.now(); } } else vrRot = 0;
+  const W = vrRot ? sh : sw, H = vrRot ? sw : sh;
+  if (W !== lastW || H !== lastH || vrRot !== lastRot) { renderer.setSize(W, H, false); applyRot(vrRot, sw, sh); lastW = W; lastH = H; lastRot = vrRot; }
   if (!vr) {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
     camera.aspect = W / H; camera.updateProjectionMatrix(); renderer.render(scene, camera); return;
@@ -637,7 +668,7 @@ function exitVR() {
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
   try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
 }
-function checkRot() { $('rot').style.display = vr && window.innerHeight > window.innerWidth ? 'flex' : 'none'; }
+function checkRot() { $('rot').style.display = 'none'; }
 window.addEventListener('resize', checkRot);
 let pressT = 0, pressTimer = null;
 canvas.addEventListener('pointerdown', () => { if (!vr) return; pressT = performance.now(); pressTimer = setTimeout(() => { pressTimer = null; exitVR(); }, 900); });
@@ -648,6 +679,10 @@ $('btDemo').onclick = () => { ensureAudio(); demo = !demo; if (demo) { sens.conn
 $('btCal').onclick = calibrate;
 $('btRecenter').onclick = () => { const ok = recenterRacket(); recenterHead(); $('calmsg').textContent = ok ? 'Recentrado.' : 'Aponte a raquete para a frente, deitada, e tente de novo.'; };
 $('btEnter').onclick = enterVR;
+$('btDemoVR').onclick = () => {
+  if (!demo) { ensureAudio(); demo = true; sens.connected = false; demoS.phase = 'ready'; $('btDemo').textContent = 'Parar demonstração'; }
+  enterVR();
+};
 $('exitbtn').onclick = exitVR;
 
 // para testes
