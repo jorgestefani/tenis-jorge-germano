@@ -1,0 +1,65 @@
+// Raquete de verdade vista pela câmera da frente: acha a fita colorida na cabeça da raquete.
+// Devolve onde ela está na imagem (0 a 1, sem espelhar) e quantos pontos da cor achou.
+const W = 128, H = 96;
+
+export function rgb2hsv(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d > 0) {
+    if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return [h, mx ? d / mx : 0, mx / 255];
+}
+const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+// pixels: RGBA de W x H. color: { h, s, v }. Devolve { ok, nx, ny, n }
+export function findColor(px, w, h, color) {
+  const minS = Math.max(0.28, color.s * 0.55), minV = Math.max(0.18, color.v * 0.4), tol = 20;
+  let sx = 0, sy = 0, n = 0;
+  const hit = new Uint8Array(w * h);
+  for (let i = 0, k = 0; k < w * h; i += 4, k++) {
+    const [hh, ss, vv] = rgb2hsv(px[i], px[i + 1], px[i + 2]);
+    if (ss >= minS && vv >= minV && hueDiff(hh, color.h) <= tol) { hit[k] = 1; sx += k % w; sy += (k / w) | 0; n++; }
+  }
+  if (n < 4) return { ok: 0, n };
+  // segunda passada: só os pontos perto do primeiro centro (tira outras coisas da mesma cor longe dali)
+  let cx = sx / n, cy = sy / n; const R = Math.max(10, w * 0.12);
+  for (let it = 0; it < 2; it++) {
+    let tx = 0, ty = 0, m = 0;
+    for (let k = 0; k < w * h; k++) if (hit[k]) { const x = k % w, y = (k / w) | 0; if (Math.abs(x - cx) < R && Math.abs(y - cy) < R) { tx += x; ty += y; m++; } }
+    if (m < 4) return { ok: 0, n };
+    cx = tx / m; cy = ty / m; n = m;
+  }
+  return { ok: 1, nx: (cx + 0.5) / w, ny: (cy + 0.5) / h, n };
+}
+
+// cor no centro da imagem (para gravar a cor da fita): mediana dos pontos bem coloridos
+export function sampleCenter(px, w, h, rFrac = 0.06) {
+  const r = Math.max(3, Math.round(w * rFrac)), cx = w >> 1, cy = h >> 1, hs = [], ss = [], vs = [];
+  let tot = 0;
+  for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+    const i = (y * w + x) * 4; tot++;
+    const [hh, s2, v2] = rgb2hsv(px[i], px[i + 1], px[i + 2]);
+    if (s2 > 0.35 && v2 > 0.25) { hs.push(hh); ss.push(s2); vs.push(v2); }
+  }
+  if (hs.length < tot * 0.45) return null;
+  // média circular do matiz e quanto varia
+  let c = 0, s = 0; for (const a of hs) { c += Math.cos(a * Math.PI / 180); s += Math.sin(a * Math.PI / 180); }
+  const R = Math.hypot(c, s) / hs.length; let h0 = Math.atan2(s, c) * 180 / Math.PI; if (h0 < 0) h0 += 360;
+  if (R < 0.93) return null;   // cores misturadas: não é uma fita só
+  const med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+  return { h: h0, s: med(ss), v: med(vs) };
+}
+
+export function createRacketCam() {
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return {
+    W, H,
+    grab(video) {
+      if (!video || !video.videoWidth) return null;
+      try { ctx.drawImage(video, 0, 0, W, H); return ctx.getImageData(0, 0, W, H).data; } catch (e) { return null; }
+    },
+  };
+}

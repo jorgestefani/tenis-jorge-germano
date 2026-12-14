@@ -111,3 +111,15 @@ No Safari não há Bluetooth, então a raquete de verdade só funciona no Bluefy
 
 Ao entrar no modo TV a bola espera. Diga "mais perto" ou "mais longe" (onde a quadra fica), "maior" ou "menor" (tamanho na tela), "mais alto" ou "mais baixo" (altura na tela), ou toque nos botões no alto da tela. "Esta opção" guarda e começa o jogo. "Ajustar" (botão ou voz) volta ao ajuste. Também vale "perto", "longe", "aproximar", "afastar". Fale um comando de cada vez, depois que o app terminar de falar (ele ignora o que ouve enquanto ele mesmo fala, para não obedecer ao som da TV). No canto de cima aparece "Ouvindo" e a última frase entendida; "Microfone parado" quer dizer que é só tocar nele para ligar de novo. Durante o ajuste nada cobre a quadra: o valor novo aparece nessa faixa do canto, e os botões do ajuste somem sozinhos depois de alguns segundos; toque na tela para eles voltarem.
 "Quando você chega perto ou se afasta da TV" escolhe quanto a quadra muda com a sua distância: não muda, muda pouco (padrão) ou como numa janela de verdade. Os lados e a altura continuam seguindo você.
+
+### Escala real (1 metro seu = 1 metro na quadra)
+
+No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x) e de lado (50%); "Real" faz 1 metro seu valer 1 metro na quadra, para a frente e para os lados. Na sala, em escala real, você não chega à rede. Durante o ajuste também vale falar "escala real" ou "escala treino", ou tocar nos botões.
+
+### Raquete de verdade, sem sensor (modo TV com a câmera da frente)
+
+1. Recorte uma cartolina ou uma folha de EVA rosa choque (ou azul forte) no tamanho das cordas e prenda dos dois lados da raquete com fita. Evite laranja, vermelho, amarelo e cor de pele, que a câmera confunde com o rosto e com móveis. A cartolina inteira é bem melhor que uma fita fina: de 2,5 m a câmera vê pouco.
+2. Sala bem iluminada, sem nada da mesma cor atrás de você.
+3. No menu: "Quem segue a sua cabeça" = câmera da frente, e "Raquete no modo TV" = raquete de verdade.
+4. Entre no modo TV. Depois do guia da câmera, o app pede a cor: chegue a 1 metro do iPhone e segure a cabeça da raquete dentro do círculo rosa, parada, até ouvir "Cor gravada". Volte para o seu lugar. Para gravar de novo, diga "cor" ou toque em "Cor da raquete".
+5. Jogue: quando a raquete passa onde a bola está, toca a batida e conta acerto. A câmera vê bem o movimento para os lados e para cima, e pouco o para a frente; por isso o app dá sempre um golpe para a frente com força mínima. Comece com golpes mais lentos (golpe muito rápido pode borrar na câmera).

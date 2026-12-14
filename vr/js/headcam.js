@@ -1,6 +1,7 @@
 // Câmera da frente do iPhone: acha a sua cabeça e diz onde ela está, em metros, vista pela câmera.
 // a = para a direita da imagem, b = para cima, c = distância até a câmera.
-const HEAD_W = 0.15, EYES_W = 0.095, HFOV = 70 * Math.PI / 180;
+const HEAD_W = 0.15, EYES_W = 0.095;
+export const HFOV = 70 * Math.PI / 180;
 // pontos do corpo (olhos 2 e 5, cantos dos olhos 3 e 6, orelhas 7 e 8) -> posição da cabeça em metros
 export function measure(lm, W, H, flip, filt) {
   const vis = (i) => lm && lm[i] && lm[i][2] > 0.5;
@@ -98,7 +99,7 @@ export function createHeadCam({ onPos, onStatus, flip }) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador não abre a câmera.', 'bad'); return false; }
       say('Abrindo a câmera da frente…');
       try {
-        st.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        st.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60 } }, audio: false });
       } catch (e) { say('A câmera não abriu (' + ((e && e.name) || 'erro') + '). Libere a câmera para este site.', 'bad'); return false; }
       const v = st.video || document.createElement('video');
       v.setAttribute('playsinline', ''); v.muted = true; v.autoplay = true; v.srcObject = st.stream; st.video = v;
