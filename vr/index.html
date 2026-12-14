@@ -54,7 +54,7 @@ button:disabled{opacity:.45}
 <div id="tvbar"><button id="tvRecenter">Recentrar</button><button id="tvAdjust">Ajustar</button><button id="tvMenu">Menu</button></div>
 <div id="micpill"></div>
 <div id="camguide"><div id="cgVid"><div id="cgBox"></div><div id="cgDot"></div></div><div id="cgSide"><div id="cgTitle">Posicione a câmera</div><div id="cgTxt">Ligando a câmera do iPhone…</div><div id="cgBtns"><button id="cgOk">Já está bom</button><button id="cgSkip">Pular</button></div></div></div>
-<div id="tvcal"><button data-cmd="mais perto">Mais perto</button><button data-cmd="mais longe">Mais longe</button><button data-cmd="maior">Maior</button><button data-cmd="menor">Menor</button><button data-cmd="mais alto">Mais alto</button><button data-cmd="mais baixo">Mais baixo</button><button data-cmd="camera">Câmera</button><button data-cmd="esta opcao" class="go">Pronto, jogar</button></div>
+<div id="tvcal"><button data-cmd="mais perto">Mais perto</button><button data-cmd="mais longe">Mais longe</button><button data-cmd="maior">Maior</button><button data-cmd="menor">Menor</button><button data-cmd="mais alto">Mais alto</button><button data-cmd="mais baixo">Mais baixo</button><button data-cmd="menos lado">Lados menos</button><button data-cmd="mais lado">Lados mais</button><button data-cmd="camera">Câmera</button><button data-cmd="esta opcao" class="go">Pronto, jogar</button></div>
 <div id="err" onclick="this.style.display='none'"></div>
 <div id="rot">Gire o celular na horizontal<br>e encaixe no óculos.</div>
 
@@ -110,6 +110,7 @@ button:disabled{opacity:.45}
     <div class="row"><label>Essa altura é medida até</label><select id="cfgTvRef"><option value="centro">O meio da tela</option><option value="base">A borda de baixo da tela</option></select></div>
     <div class="row"><label>Quadra mais perto ou mais longe</label><input id="cfgTvView" type="range" min="0" max="12" step="0.5"><span class="val" id="vTvView"></span></div>
     <div class="row"><label>Tamanho da quadra na tela</label><input id="cfgTvZoom" type="range" min="0.4" max="3" step="0.05"><span class="val" id="vTvZoom"></span></div>
+    <div class="row"><label>Quanto a quadra anda quando você dá um passo para o lado (100% = janela de verdade)</label><input id="cfgTvSide" type="range" min="0" max="1.5" step="0.05"><span class="val" id="vTvSide"></span></div>
     <div class="row"><label>Altura da quadra na tela</label><input id="cfgTvLift" type="range" min="-1.5" max="1.5" step="0.05"><span class="val" id="vTvLift"></span></div>
     <div class="row"><label>Quando você anda para a frente ou para trás</label><select id="cfgTvWalk"><option value="5">Anda na quadra, cada passo vale 5 (dá para subir à rede)</option><option value="8">Anda mais, cada passo vale 8</option><option value="3">Anda menos, cada passo vale 3</option><option value="1">Igual ao passo de verdade</option><option value="0">Não anda (fica no fundo)</option></select></div>
     <button id="btTV" class="ok">Entrar no modo TV</button>
@@ -147,6 +148,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=14"></script>
+<script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

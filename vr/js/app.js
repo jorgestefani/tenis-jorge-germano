@@ -13,7 +13,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -50,6 +50,7 @@ bindCfg('cfgTvRef', 'tvRef', (v) => v, false);
 bindCfg('cfgTvView', 'tvView', m2);
 bindCfg('cfgTvZoom', 'tvZoom', (v) => (+v).toFixed(2).replace('.', ',') + '×');
 bindCfg('cfgTvLift', 'tvLift', m2);
+bindCfg('cfgTvSide', 'tvSide', (v) => Math.round(+v * 100) + '%');
 bindCfg('cfgTvWalk', 'tvWalk', (v) => v, false);
 bindCfg('cfgTrack', 'track', (v) => v, false);
 bindCfg('cfgFaceFlip', 'faceFlip', (v) => v, false);
@@ -818,6 +819,7 @@ function frameBody(now, dt) {
     if (trip.connected && trip.raw && trip.ref) {
       bodyOff.subVectors(trip.raw, trip.ref);
       bodyOff.z = Math.max(1.5 - PZ, Math.min(5, bodyOff.z * (cfg.depth === '0' ? 0 : (+cfg.tvWalk || 0))));   // da rede até perto do alambrado
+      bodyOff.x *= cfg.tvSide == null ? 0.5 : +cfg.tvSide;   // para os lados: quanto a quadra acompanha o passo (1 = janela de verdade)
     } else if (!trip.connected) bodyOff.set(0, 0, 0);
     tvWalkZ = bodyOff.z;
     camera.position.copy(player.eye).add(bodyOff); camera.position.z += +cfg.tvView || 0;
@@ -940,6 +942,17 @@ function adj(key, delta, min, max, label, unit, mult) {
   if (tv) stripNote(`${label} ${v}${unit}`); else showMsg(`${label}: ${v}${unit}`, '#22d3ee', 'diga "esta opção" para guardar', 2.5);
   say(`${label} ${v}`); calShortly();
 }
+// quanto a quadra anda num passo para o lado: 100%, 70%, 50%, 35%, 25%, 15%, 0%
+const SIDES = [0, 0.15, 0.25, 0.35, 0.5, 0.7, 1, 1.5];
+function sideAdj(dir) {
+  const cur = cfg.tvSide == null ? 0.5 : +cfg.tvSide; let i = SIDES.findIndex((v) => v >= cur - 0.001); if (i < 0) i = SIDES.length - 1;
+  if (dir < 0 && SIDES[i] > cur + 0.001) i--;   // valor no meio de dois: desce para o de baixo
+  const j = Math.max(0, Math.min(SIDES.length - 1, i + dir));
+  if (SIDES[j] === cur) { if (tv) stripNote('Lados no limite'); say('no limite'); calShortly(); return; }
+  cfg.tvSide = SIDES[j]; pending = true; syncUI(); onCfg();
+  const p = Math.round(SIDES[j] * 100) + '%'; if (tv) stripNote('Lados ' + p); else showMsg('Lados: ' + p, '#22d3ee', 'diga "esta opção" para guardar', 2.5);
+  say('Lados ' + Math.round(SIDES[j] * 100) + ' por cento'); calShortly();
+}
 // modo TV: ajuste antes de jogar (quadra mais perto ou longe, maior ou menor, mais alta ou mais baixa)
 let tvCal = false;
 // botões do ajuste: aparecem ao entrar e ao tocar na tela, e somem sozinhos para a quadra ficar livre
@@ -956,6 +969,8 @@ function endCal() {
   saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Vamos jogar', '#10b981', 'ajuste guardado', 2); say('ajuste guardado, vamos jogar');
 }
 const TVVOICE = [
+  [/menos (?:para o )?lado|lados? menos|anda menos para o lado/, () => sideAdj(-1)],
+  [/mais (?:para o )?lado|lados? mais/, () => sideAdj(1)],
   // perto/longe mexe na distância; se ela já está no limite, aumenta ou diminui o tamanho, para sempre mudar algo
   [/mais perto|aproxima|perto|chega/, () => (+cfg.tvView <= 0 ? adj('tvZoom', 1, 0.4, 3, 'Tamanho', '', 1.2) : adj('tvView', -1.5, 0, 12, 'Distância', ' metros'))],
   [/mais longe|afasta|longe|recua/, () => (+cfg.tvView >= 12 ? adj('tvZoom', -1, 0.4, 3, 'Tamanho', '', 1 / 1.2) : adj('tvView', 1.5, 0, 12, 'Distância', ' metros'))],
