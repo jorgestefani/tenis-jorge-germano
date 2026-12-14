@@ -1,9 +1,9 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=23';
-import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=23';
-const APP_V = 23;   // versão: aparece no menu e no quadrinho da raquete
+import { createHeadCam, HFOV } from './headcam.js?v=24';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=24';
+const APP_V = 24;   // versão: aparece no menu e no quadrinho da raquete
 // o Safari pode guardar a página velha: se houver versão nova no site, recarrega sozinho com o número no endereço
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   if (j && +j.v > APP_V && !location.search.includes('v=' + j.v)) location.replace(location.pathname + '?v=' + j.v);
@@ -19,7 +19,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcSize: 0.6, rcGain: 0.7, rcSmooth: 0.5, rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcSize: 0.6, rcGain: 1, rcSmooth: 0.5, rcLift: 0, rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -459,7 +459,17 @@ function rcDetect() {
   let a = (u - 0.5) * vw * c / fpx; const b = -(w2 - 0.5) * vh * c / fpx;
   if (cfg.faceFlip === '1') a = -a;
   // posição da raquete em relação à cabeça; rcGain diminui o quanto ela anda, rcSmooth tira o tremido
-  const w = camToRoom(a, b, c).sub(camToRoom(m.a, m.b, m.c)).multiplyScalar(+cfg.rcGain || 0.7).add(player.eye).add(bodyOff);
+  // A TV mostra pouco espaço perto do corpo. Então a raquete é desenhada no plano onde a bola chega,
+  // e a largura da TV inteira vale uns 1,8 m de movimento de verdade (0,9 m para cada lado da cabeça).
+  // A raquete uns 50 cm abaixo dos olhos fica um pouco abaixo do meio da tela, onde a bola chega.
+  const rel = camToRoom(a, b, c).sub(camToRoom(m.a, m.b, m.c));
+  const zc = rcPlaneZ(), kk = rcScale(zc) * (+cfg.rcGain || 1);
+  // velocidade de verdade do golpe (em metros por segundo), para a força da batida não depender do tamanho da tela
+  const gapR = (now - rc.seenT) / 1000;
+  if (rc.relPrev && gapR < 0.2 && gapR > 0.005) rc.spd = rc.spd * 0.3 + rel.distanceTo(rc.relPrev) / gapR * 0.7; else rc.spd = 0;
+  rc.relPrev = (rc.relPrev || new THREE.Vector3()).copy(rel);
+  tvPoint(0, RC_NY, zc, rcA);
+  const w = new THREE.Vector3(rcA.x + rel.x * kk, rcA.y + (rel.y + 0.5) * kk + (+cfg.rcLift || 0), zc + (rel.z + 0.15 / face.k) * kk);
   const gap = (now - rc.seenT) / 1000;
   if (rc.seenT && gap < 0.3) w.lerp(rc.world, Math.max(0, Math.min(0.9, +cfg.rcSmooth || 0)));
   if (rc.seenT && gap < 0.2 && gap > 0.005) rc.vel.subVectors(w, rc.world).divideScalar(gap).multiplyScalar(0.7).add(rc.vel.multiplyScalar(0.3)); else rc.vel.set(0, 0, 0);
@@ -508,17 +518,39 @@ function rcDraw(px, r) {
   if (r && r.ok) { g.strokeStyle = '#22d3ee'; g.lineWidth = 2; g.beginPath(); g.arc(r.nx * W, r.ny * H, 7, 0, 7); g.stroke(); }
 }
 setInterval(rcDetect, 15);
+// pontos da tela da TV: (nx, ny) de -1 a 1, levados até a profundidade z da quadra
+const RC_NY = -0.25, rcA = new THREE.Vector3(), rcRay = new THREE.Vector3(), rcB = new THREE.Vector3();
+function tvPoint(nx, ny, z, out) {
+  camera.updateMatrixWorld();
+  rcRay.set(nx, ny, 0.5).unproject(camera).sub(camera.position);
+  const t = Math.abs(rcRay.z) > 1e-6 ? (z - camera.position.z) / rcRay.z : 0;
+  return out.copy(camera.position).addScaledVector(rcRay, t);
+}
+function rcPlaneZ() { return Math.min(player.shoulder.z - 0.15, camera.position.z - 1.5); }   // com a câmera do jogo muito perto, o encontro fica mais à frente
+function rcScale(z) { return Math.max(0.05, Math.abs(tvPoint(1, 0, z, rcB).x - tvPoint(0, 0, z, rcA).x) / 0.9); }
+// a cabeça da raquete nunca sai da tela da TV: se passar da borda, fica na borda
+const rcP = new THREE.Vector3();
+function rcKeepOnScreen(p) {
+  if (!tv) return;
+  camera.updateMatrixWorld(); rcP.copy(p).project(camera);
+  if (!(rcP.z > -1 && rcP.z < 1)) return;
+  const x = Math.max(-0.9, Math.min(0.9, rcP.x)), y = Math.max(-0.85, Math.min(0.75, rcP.y));
+  if (x === rcP.x && y === rcP.y) return;
+  rcP.x = x; rcP.y = y; p.copy(rcP.unproject(camera));
+}
 function rcPose(now) {
   const age = Math.min(0.12, Math.max(0, (now - rc.seenT) / 1000)) * (1 - Math.min(0.9, +cfg.rcSmooth || 0));   // entre um quadro e outro, segue o movimento (menos quando está suavizando)
   headNow.copy(rc.world).addScaledVector(rc.vel, age);
   // a câmera vê bem o movimento para os lados e para cima, mas mal o para a frente:
   // a velocidade do golpe vira um golpe para a frente, com um pouco da direção que a raquete foi
   const sp = rc.vel.length();
-  vHead.set(rc.vel.x * 0.3, rc.vel.y * 0.3, -Math.max(12, Math.min(30, sp * 1.2)));   // mesmo um golpe que a câmera vê pouco passa a rede
-  dLong.subVectors(headNow, player.shoulder); dLong.y += 0.1; if (dLong.lengthSq() < 1e-4) dLong.set(0, 1, 0); dLong.normalize();
+  const spR = rc.spd || 0;
+  vHead.set(rc.vel.x * 0.3, rc.vel.y * 0.3, -Math.max(15, Math.min(30, spR * 1.4)));   // mesmo um golpe que a câmera vê pouco passa a rede
+  dLong.subVectors(headNow, player.shoulder); dLong.z = Math.max(-0.3, Math.min(0.3, dLong.z)); dLong.y += 0.1;   // a raquete pode estar desenhada à frente do corpo: o cabo continua de lado if (dLong.lengthSq() < 1e-4) dLong.set(0, 1, 0); dLong.normalize();
   nNow.copy(vHead); nNow.z -= 2; nNow.addScaledVector(dLong, -nNow.dot(dLong));
   if (nNow.lengthSq() < 1e-6) nNow.set(0, 0, -1); nNow.normalize();
   rcM.makeBasis(tmpV2.crossVectors(dLong, nNow).normalize(), dLong, nNow); R.setFromRotationMatrix(rcM);
+  rcKeepOnScreen(headNow);
   const sz = Math.max(0.2, Math.min(1.5, +cfg.rcSize || 0.6));   // tamanho da raquete na tela
   butt.copy(headNow).addScaledVector(dLong, -HEAD_Y * sz);
   racket.position.copy(butt); racket.quaternion.copy(R); racket.scale.setScalar(sz);
@@ -791,6 +823,8 @@ function contactPoint(stroke) {
   const sideSign = (stroke === 'fh' ? 1 : -1) * player.side;   // lado do corpo em que a bola passa
   const sh = demo && !sens.connected ? player.shoulder : player.shoulder0;   // na demonstração a bola vai onde o corpo está
   const z = tv ? player.shoulder.z : sh.z;   // na TV a bola vem até onde você está na quadra (no fundo ou na rede)
+  // raquete pela câmera: a bola chega num ponto que aparece na TV, onde a raquete consegue ir
+  if (tv && rcOn() && !sens.connected && !demo) return tvPoint(sideSign * 0.5, RC_NY, rcPlaneZ(), new THREE.Vector3());
   return new THREE.Vector3(sh.x + sideSign * 1.0, sh.y - 0.27, z - 0.15);
 }
 function launch(now) {
@@ -1117,8 +1151,10 @@ requestAnimationFrame(frame);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, voiceOn = false, paused = false, saved = null, pending = false;
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const adjHist = [];
 function adj(key, delta, min, max, label, unit, mult) {
   const old = +cfg[key];
+  adjHist.push({ key, old, label }); if (adjHist.length > 30) adjHist.shift();
   cfg[key] = Math.round(Math.max(min, Math.min(max, mult ? old * mult : old + delta)) * 100) / 100; pending = true; syncUI(); onCfg();
   if (cfg[key] === old) { if (tv) stripNote(`${label} no limite`); else showMsg('No limite', '#fde68a', `${label} já está no ${delta > 0 || mult > 1 ? 'máximo' : 'mínimo'}`, 2); say('no limite'); calShortly(); return; }
   const v = String(cfg[key]).replace('.', ',');
@@ -1152,13 +1188,6 @@ function endCal() {
   saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Vamos jogar', '#10b981', 'ajuste guardado', 2); say('ajuste guardado, vamos jogar');
 }
 const TVVOICE = [
-  // a raquete da câmera: tamanho, quanto anda e o tremido (antes de "maior/menor" da quadra)
-  [/raquete (?:mais )?(?:menor|pequena|diminui)|diminui (?:a )?raquete|menor (?:a )?raquete/, () => adj('rcSize', -1, 0.2, 1.5, 'Raquete', '', 1 / 1.2)],
-  [/raquete (?:mais )?(?:maior|grande|aumenta)|aumenta (?:a )?raquete|maior (?:a )?raquete/, () => adj('rcSize', 1, 0.2, 1.5, 'Raquete', '', 1.2)],
-  [/raquete (?:mais )?(?:lenta|devagar|calma)|raquete (?:anda|mexe) menos|(?:mais )?devagar (?:a )?raquete/, () => adj('rcGain', -0.1, 0.3, 1.5, 'Movimento da raquete', '')],
-  [/raquete (?:mais )?(?:rapida|ligeira|viva)|raquete (?:anda|mexe) mais/, () => adj('rcGain', 0.1, 0.3, 1.5, 'Movimento da raquete', '')],
-  [/raquete menos suave|menos suave|raquete (?:mais )?(?:solta|leve)/, () => adj('rcSmooth', -0.1, 0, 0.9, 'Suavidade', '')],
-  [/raquete (?:mais )?(?:suave|firme|parada)|mais suave|(?:esta |ta )?tremendo|treme|tremida/, () => adj('rcSmooth', 0.1, 0, 0.9, 'Suavidade', '')],
   [/menos (?:para o )?lado|lados? menos|anda menos para o lado/, () => sideAdj(-1)],
   [/mais (?:para o )?lado|lados? mais/, () => sideAdj(1)],
   // perto/longe mexe na distância; se ela já está no limite, aumenta ou diminui o tamanho, para sempre mudar algo
@@ -1193,8 +1222,67 @@ const VOICE = [
   [/pausa|parar|para a bola/, () => { paused = true; showMsg('Pausa', '#fde68a', 'diga "continuar"', 2); say('pausa'); }],
   [/continua|jogar|volta/, () => { if (tvCal) { endCal(); return; } paused = false; showMsg('Jogando', '#10b981', '', 1.5); say('continuando'); }],
   [/menu|sair/, () => exitAny()],
-  [/comando|ajuda/, () => say('Diga: mais perto, mais longe, imagem maior, imagem menor, raquete menor, raquete maior, raquete mais lenta, raquete mais suave, e no fim, esta opção.')],
+  [/comando|ajuda/, () => talk('comandos')],
 ];
+// conversa durante o jogo: frases curtas e naturais para a raquete, a bola e a quadra.
+// Se ele não disser de quem é, vale o último assunto ("raquete" e depois só "abaixe").
+let talkSubj = 'quadra';
+const HELP = ['Raquete: abaixe, suba, menor, maior, mais lenta, mais rápida, mais suave', 'Bola: mais rápida, mais devagar', 'Quadra: mais perto, mais longe, maior, menor, suba, abaixe',
+  'Está bom: guarda. Está ruim: volta como estava', 'Esconde quadro, mostra quadro, cor, câmera, menu'];
+function talk(t) {
+  const has = (re) => re.test(t);
+  if (has(/\b(?:o que (?:eu )?(?:posso|devo) (?:falar|dizer)|o que (?:eu )?falo|comandos|ajuda)/)) {
+    const hb = $('vozHelp');
+    if (hb) { hb.innerHTML = '<b>O que você pode falar</b>' + HELP.map((x) => '<div>' + x + '</div>').join(''); hb.style.display = 'block'; clearTimeout(talk.t); talk.t = setTimeout(() => { hb.style.display = 'none'; }, 15000); }
+    else showMsg('Pode falar', '#22d3ee', HELP[0], 8);
+    say('Fale raquete, bola ou quadra, e depois: abaixe, suba, maior, menor, mais rápida ou mais devagar. Está bom guarda, está ruim desfaz.'); return true;
+  }
+  if (has(/\b(?:(?:esta|ta|ficou|assim) (?:bom|boa|otimo|otima|certo|perfeito)|gostei|perfeito|beleza)/)) {
+    saveCfg(); saved = JSON.stringify(cfg); pending = false; adjHist.length = 0; sfx.ok(); showMsg('Guardado', '#10b981', '', 1.5); say('guardado'); return true;
+  }
+  if (has(/\b(?:(?:esta|ta|ficou) (?:ruim|pior)|piorou|desfaz|desfazer|volta como (?:estava|era)|nao gostei)/)) {
+    const h = adjHist.pop();
+    if (!h) { say('não tenho nada para voltar'); return true; }
+    cfg[h.key] = h.old; pending = true; syncUI(); onCfg();
+    const v = String(h.old).replace('.', ',');
+    if (tv) stripNote('Voltei: ' + h.label + ' ' + v); else showMsg('Voltei', '#fde68a', h.label + ' ' + v, 2);
+    say('voltei ' + h.label.toLowerCase()); return true;
+  }
+  const subj = has(/\braquete/) ? 'raquete' : has(/\b(?:bola|saque|lancamento)/) ? 'bola' : has(/\b(?:quadra|imagem|tela|campo)/) ? 'quadra' : null;
+  if (subj) talkSubj = subj;
+  const who = subj || talkSubj;
+  const down = has(/\b(?:abaix|desc|baix)/), up = has(/\b(?:sob|sub|suba|levant|alt[ao]|cima|ergu)/);
+  const small = has(/\b(?:menor|pequen|diminu|reduz)/), big = has(/\b(?:maior|grand|aument|amplia)/);
+  const slow = has(/\b(?:devagar|lent|calm|menos rapid)/), fast = !slow && has(/\b(?:rapid|ligeir|depressa|veloz)/);
+  const loose = has(/\b(?:menos suave|solt)/), steady = !loose && has(/\b(?:suave|trem|firme|estavel)/);
+  if (who === 'raquete') {
+    if (down) { adj('rcLift', -0.1, -1, 1, 'Altura da raquete', ' metro'); return true; }
+    if (up) { adj('rcLift', 0.1, -1, 1, 'Altura da raquete', ' metro'); return true; }
+    if (small) { adj('rcSize', -1, 0.2, 1.5, 'Raquete', '', 1 / 1.2); return true; }
+    if (big) { adj('rcSize', 1, 0.2, 1.5, 'Raquete', '', 1.2); return true; }
+    if (slow) { adj('rcGain', -0.1, 0.3, 1.5, 'Movimento da raquete', ''); return true; }
+    if (fast) { adj('rcGain', 0.1, 0.3, 1.5, 'Movimento da raquete', ''); return true; }
+    if (loose) { adj('rcSmooth', -0.1, 0, 0.9, 'Suavidade', ''); return true; }
+    if (steady) { adj('rcSmooth', 0.1, 0, 0.9, 'Suavidade', ''); return true; }
+    if (subj) { say('Raquete: diga abaixe, suba, menor, maior, mais lenta, mais rápida ou mais suave'); return true; }
+    return false;
+  }
+  if (who === 'bola') {
+    if (slow) { adj('speed', -10, 30, 110, 'Bola', ' quilômetros por hora'); return true; }
+    if (fast) { adj('speed', 10, 30, 110, 'Bola', ' quilômetros por hora'); return true; }
+    if (subj) { say('Bola: diga mais rápida ou mais devagar'); return true; }
+    return false;
+  }
+  if (subj === 'quadra' && tv) {   // "quadra" mais um verbo simples: altura e tamanho da quadra
+    if (down) { adj('tvLift', -0.1, -1.5, 1.5, 'Altura', ' metro'); return true; }
+    if (up) { adj('tvLift', 0.1, -1.5, 1.5, 'Altura', ' metro'); return true; }
+    if (small) { adj('tvZoom', -1, 0.4, 3, 'Tamanho', '', 1 / 1.2); return true; }
+    if (big) { adj('tvZoom', 1, 0.4, 3, 'Tamanho', '', 1.2); return true; }
+  }
+  // tremendo sem dizer de quem: é a raquete
+  if (steady && cfg.racketCam === '1') { talkSubj = 'raquete'; adj('rcSmooth', 0.1, 0, 0.9, 'Suavidade', ''); return true; }
+  return false;
+}
 function voiceCmd(text) {
   const t = norm(text);
   if (rc.step) {   // gravando a cor da raquete: gravar, pular e menu
@@ -1209,6 +1297,7 @@ function voiceCmd(text) {
     if (/\b(?:menu|sair)/.test(t)) { exitAny(); return true; }
     return false;
   }
+  if (talk(t)) return true;
   for (const [re, fn] of (tv ? TVVOICE.concat(VOICE) : VOICE)) if (new RegExp('\\b(?:' + re.source + ')').test(t)) { fn(); return true; }   // só no começo da palavra
   return false;
 }
@@ -1337,4 +1426,4 @@ $('btDemoTV').onclick = () => {
 };
 
 // para testes
-window.__tvr = { get hudStatus() { return hudStatus; }, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { get hudStatus() { return hudStatus; }, headNow, camera, tvPoint, rcScale, rcPlaneZ, RC_NY, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

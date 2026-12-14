@@ -127,7 +127,8 @@ No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x)
 7. Toque no aviso para ver os números amarelos (tamanho do vídeo, brilho médio, cor do centro, a cor viva mais forte e o maior pedaço achado). Toque de novo para esconder. Se a raquete não for achada, mande uma foto da TV com esses números.
 8. Depois que a cor está gravada o jogo já está valendo. Se você disser "gravar" ou "registrar" no meio do jogo, o app só avisa que a cor já está gravada. Para gravar outra cor, diga "cor".
 9. Pedacinhos pequenos da cor, ou pedaços no rosto, pescoço e gola da camisa, não contam como raquete.
-10. Para ajustar a raquete na tela, fale (ou toque nos botões do ajuste): "raquete menor" e "raquete maior" mudam o tamanho; "raquete mais lenta" e "raquete mais rápida" mudam o quanto ela anda quando você mexe; "raquete mais suave" (ou "está tremendo") tira o tremido, e "raquete menos suave" deixa ela responder mais rápido. No fim diga "esta opção" para guardar.
+10. A raquete é desenhada no lugar da quadra onde a bola chega e nunca sai da tela. A TV inteira, de um lado ao outro, equivale a uns 1,8 m de movimento da sua raquete.
+11. Durante o jogo, fale frases curtas. Diga primeiro de quem é ("raquete", "bola" ou "quadra") e depois o que mudar: "abaixe", "suba", "menor", "maior", "mais devagar", "mais rápido", "mais suave". Depois de dizer "raquete" uma vez, pode falar só "abaixe" ou "mais devagar" que vale para a raquete. "Está bom" guarda tudo. "Está ruim" volta o último ajuste. "O que posso falar" mostra a lista na tela.
 
 ### Quando você pula ou se abaixa
 
