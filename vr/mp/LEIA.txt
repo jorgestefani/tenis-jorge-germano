@@ -1,0 +1,3 @@
+Arquivos do MediaPipe Tasks Vision 0.10.35 (pacote npm @mediapipe/tasks-vision, licença Apache 2.0, Google)
+e o modelo pose_landmarker_lite.task (Google, licença Apache 2.0).
+Usados pelo modo TV para achar a sua cabeça pela câmera da frente do iPhone. Tudo roda no próprio celular; nenhuma imagem sai dele.

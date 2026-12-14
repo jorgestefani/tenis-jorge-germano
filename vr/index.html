@@ -37,12 +37,15 @@ button:disabled{opacity:.45}
 .small{font-size:12px;color:var(--mut);line-height:1.45}
 #rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:#000;z-index:4;font-size:18px;padding:30px;color:#fde68a}
 #err{position:fixed;left:10px;right:10px;top:40px;z-index:20;display:none;background:#7f1d1d;color:#fff;font-size:16px;padding:14px;border-radius:12px;line-height:1.4}
+#tvbar{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}#tvbar button{pointer-events:auto;width:auto;min-width:110px;margin:0;padding:10px 16px;font-size:16px;border-radius:12px;background:rgba(15,23,42,.55);color:#fff;border:1px solid rgba(255,255,255,.25)}
+#facePrev video{width:160px;height:120px;object-fit:cover;transform:scaleX(-1);border-radius:8px;background:#000;display:block;margin:6px 0}
 #exitbtn{position:fixed;top:0;left:50%;transform:translateX(-50%);width:54px;height:30px;border-radius:0 0 10px 10px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;padding:0;margin:0;z-index:3;display:none}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <button id="exitbtn">menu</button>
+<div id="tvbar"><button id="tvRecenter">Recentrar</button><button id="tvMenu">Menu</button></div>
 <div id="err" onclick="this.style.display='none'"></div>
 <div id="rot">Gire o celular na horizontal<br>e encaixe no óculos.</div>
 
@@ -86,7 +89,12 @@ button:disabled{opacity:.45}
 
   <div class="card">
     <h2>Modo TV (quadra na televisão)</h2>
-    <p class="small">Sem óculos: a TV vira uma janela para a quadra. Com a câmera do tripé ligada (o iPhone 6s embaixo da TV, virado para você, e a bola de tênis presa num boné), a quadra fica parada quando você anda para os lados ou se abaixa. Funciona melhor no Chrome do Mac ligado na TV (cabo HDMI ou AirPlay), onde a raquete e a voz funcionam.</p>
+    <p class="small">Sem óculos: a TV vira uma janela para a quadra, e ela fica parada quando você anda para os lados ou se abaixa. O jeito mais simples: este iPhone deitado num suporte logo abaixo da TV, com a tela espelhada na TV (AirPlay ou cabo), e a câmera da frente seguindo a sua cabeça.</p>
+    <div class="row"><label>Quem segue a sua cabeça</label><select id="cfgTrack"><option value="frente">A câmera da frente deste aparelho</option><option value="tripe">O iPhone 6s no tripé (bola no boné)</option><option value="nenhum">Ninguém (quadra parada)</option></select></div>
+    <button id="btFace" class="ghost">Testar a câmera da frente</button>
+    <div><span class="dot" id="faceDot"></span><span id="faceTxt">Câmera da frente desligada</span></div>
+    <div id="facePrev"></div>
+    <div class="row"><label>Lados da câmera da frente</label><select id="cfgFaceFlip"><option value="0">Normal</option><option value="1">Ao contrário</option></select></div>
     <div class="row"><label>Tamanho da TV</label><input id="cfgTvIn" type="range" min="32" max="100" step="1"><span class="val" id="vTvIn"></span></div>
     <div class="row"><label>Sua distância até a TV</label><input id="cfgTvDist" type="range" min="1.2" max="5" step="0.1"><span class="val" id="vTvDist"></span></div>
     <div class="row"><label>Altura da TV do piso</label><input id="cfgTvH" type="range" min="0.3" max="2.2" step="0.05"><span class="val" id="vTvH"></span></div>
@@ -94,7 +102,7 @@ button:disabled{opacity:.45}
     <div class="row"><label>Onde você fica na quadra</label><select id="cfgTvView"><option value="4">Um pouco atrás (vejo a bola chegar na raquete)</option><option value="0">No meu lugar (a bola sai da tela perto de mim)</option></select></div>
     <button id="btTV" class="ok">Entrar no modo TV</button>
     <button id="btDemoTV" class="ghost">Demonstração na TV (sem placa)</button>
-    <p class="small">Fique no meio, de frente para a TV, na distância marcada, e aperte <b>espaço</b> (ou clique na imagem) para recentrar. <b>Esc</b> ou clique longo volta para este menu, <b>P</b> pausa. Os comandos de voz são os mesmos do óculos.</p>
+    <p class="small">Fique no meio, de frente para a TV, na distância marcada, e toque em <b>Recentrar</b> (no canto da tela) ou diga "recentrar". <b>Menu</b> volta para cá. No teclado: espaço recentra, Esc volta, P pausa. Se a quadra andar para o lado errado quando você anda, mude "Lados da câmera da frente". Os comandos de voz são os mesmos do óculos.</p>
   </div>
 
   <div class="card">
@@ -127,6 +135,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=8"></script>
+<script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

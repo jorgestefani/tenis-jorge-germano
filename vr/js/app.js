@@ -1,6 +1,7 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
+import { createHeadCam } from './headcam.js';
 
 const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
 const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
@@ -12,7 +13,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: '4', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: '4', track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -47,6 +48,8 @@ bindCfg('cfgTvDist', 'tvDist', m2);
 bindCfg('cfgTvH', 'tvH', m2);
 bindCfg('cfgTvRef', 'tvRef', (v) => v, false);
 bindCfg('cfgTvView', 'tvView', (v) => v, false);
+bindCfg('cfgTrack', 'track', (v) => v, false);
+bindCfg('cfgFaceFlip', 'faceFlip', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 
 // ---------------------------------------------------------------- cena
@@ -316,10 +319,11 @@ function guessRot() {
   return upx > 0 ? 90 : -90;
 }
 // ---------------------------------------------------------------- câmera no tripé (iPhone antigo filmando a bola de tênis presa no óculos)
-const trip = { peer: null, conn: null, code: '', connected: false, ok: false, lastT: 0, okT: 0, raw: null, ref: null, sm: null };
+const trip = { src: 'peer', peer: null, conn: null, code: '', connected: false, ok: false, lastT: 0, okT: 0, raw: null, ref: null, sm: null };
 const setTrip = (t, cls = '') => { $('tripTxt').textContent = t; $('tripDot').className = 'dot ' + cls; };
 // posição vista pela câmera -> quadra (x = sua direita, y = para cima, z = para trás)
 function tripToCourt(a, b, c) {
+  if (trip.src === 'face') return new THREE.Vector3(-a, b, c);   // câmera da frente: sempre na sua frente
   if (cfg.tripod === 'right') return new THREE.Vector3(-c, b, -a);
   if (cfg.tripod === 'left') return new THREE.Vector3(c, b, a);
   return new THREE.Vector3(-a, b, c);
@@ -332,7 +336,7 @@ function onTripod(d) {
   if (!trip.sm) trip.sm = p.clone();
   else {   // suaviza: lados e altura respondem rápido; frente e trás (medidos pelo tamanho da bola) mais devagar
     const ax = 0.6, az = 0.18;
-    const kx = cfg.tripod === 'front' ? ax : az, kz = cfg.tripod === 'front' ? az : ax;
+    const fr = cfg.tripod === 'front' || trip.src === 'face', kx = fr ? ax : az, kz = fr ? az : ax;
     trip.sm.x += (p.x - trip.sm.x) * kx; trip.sm.y += (p.y - trip.sm.y) * ax; trip.sm.z += (p.z - trip.sm.z) * kz;
   }
   trip.raw = trip.sm.clone(); trip.ok = true; trip.okT = now;
@@ -349,8 +353,8 @@ function connectTripod() {
   trip.peer.on('open', () => {
     const c = trip.peer.connect('tenisjg-vr-' + code, { serialization: 'json', reliable: false });
     trip.conn = c;
-    c.on('open', () => { trip.connected = true; trip.ref = null; trip.sm = null; setTrip('Câmera ' + code + ' conectada', 'on'); sfx.ok(); });
-    c.on('data', onTripod);
+    c.on('open', () => { trip.src = 'peer'; if (face.cam.running) face.cam.stop(); trip.connected = true; trip.ref = null; trip.sm = null; setTrip('Câmera ' + code + ' conectada', 'on'); sfx.ok(); });
+    c.on('data', (d) => { if (trip.src !== 'face') onTripod(d); });
     c.on('close', () => { trip.connected = false; setTrip('A câmera desconectou. Tentando de novo…', 'bad'); setTimeout(() => { if (!trip.connected && trip.code === code) connectTripod(); }, 3000); });
   });
   trip.peer.on('error', (e) => {
@@ -358,6 +362,36 @@ function connectTripod() {
     trip.connected = false; setTrip(t, 'bad');
   });
 }
+// ---------------------------------------------------------------- câmera da frente deste iPhone (modo TV, sem tripé)
+// A câmera fica logo abaixo da TV. No recentrar ela aprende a sua distância (a marcada no menu) e quanto está inclinada.
+const face = { cam: null, last: null, k: 1, tilt: 0, cal: false };
+const setFace = (t, cls = '') => { const a = document.getElementById('faceTxt'), b = document.getElementById('faceDot'); if (a) a.textContent = t; if (b) b.className = 'dot ' + cls; };
+function faceCamY() { const S = tvScreen(16, 9); return S.y - S.h / 2 - 0.05; }
+function faceFeed(m) {
+  if (!m.ok) { onTripod({ t: 'pos', ok: 0 }); return; }
+  face.last = m;
+  if (!face.cal) { faceCalibrate(); return; }
+  const c = Math.cos(face.tilt), s = Math.sin(face.tilt), k = face.k;
+  onTripod({ t: 'pos', ok: 1, a: k * m.a, b: k * (m.b * c + m.c * s), c: k * (-m.b * s + m.c * c) });
+}
+function faceCalibrate() {
+  const m = face.last; if (!m) return false;
+  const D = +cfg.tvDist || 2.5;
+  face.k = Math.max(0.5, Math.min(2, D / Math.max(0.3, m.c)));
+  const want = Math.atan2(player.eye.y - faceCamY(), D), seen = Math.atan2(m.b, m.c);
+  face.tilt = Math.max(-35 * DEG, Math.min(35 * DEG, want - seen));
+  face.cal = true; trip.sm = null; trip.ref = null; faceFeed(m); if (trip.raw) trip.ref = trip.raw.clone();
+  return true;
+}
+async function startFace() {
+  if (!face.cam) face.cam = createHeadCam({ onPos: faceFeed, onStatus: setFace, flip: () => cfg.faceFlip === '1' });
+  trip.src = 'face'; trip.connected = true; trip.ref = null; trip.sm = null; trip.okT = performance.now(); face.cal = false;
+  const ok = await face.cam.start();
+  if (!ok) { trip.connected = false; trip.src = 'peer'; return false; }
+  const pv = document.getElementById('facePrev'); if (pv && face.cam.video && !pv.contains(face.cam.video)) pv.appendChild(face.cam.video);
+  return true;
+}
+function stopFace() { if (face.cam) face.cam.stop(); if (trip.src === 'face') { trip.connected = false; trip.src = 'peer'; trip.raw = trip.ref = trip.sm = null; } setFace('Câmera da frente desligada'); }
 function readHead(out) {
   if (nat.q) { out.copy(nat.q); return; }
   if (!devOri) { out.setFromEuler(eul.set(-8 * DEG, 0, 0, 'YXZ')); return; }
@@ -370,7 +404,8 @@ function recenterHead() {
   readHead(headQ); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(headQ);
   headYaw.setFromAxisAngle(Y, yawTo(f));
   if (nat.q) nat.p0 = nat.p.clone();
-  if (trip.raw) trip.ref = trip.raw.clone();
+  if (trip.src === 'face' && face.last && face.cam && face.cam.running) faceCalibrate();
+  else if (trip.raw) trip.ref = trip.raw.clone();
 }
 
 // ---------------------------------------------------------------- sensor da raquete
@@ -485,7 +520,7 @@ setInterval(() => {
     setBt(`Raquete <b>${device ? device.name : ''}</b> conectada · ${sens.hz} leituras/s${bat}${cal.M ? '' : ' · <b>falta calibrar</b>'}`, 'on');
   } else if (demo) setBt('Modo demonstração: a raquete se mexe sozinha.', 'demo');
   const trackMsg = NATIVE && nat.track && nat.track !== 'normal' ? 'a câmera não está vendo bem o lugar'
-    : trip.connected && performance.now() - trip.okT > 1000 ? 'a câmera do tripé não está vendo a bola' : '';
+    : trip.connected && performance.now() - trip.okT > 1000 ? (trip.src === 'face' ? 'a câmera da frente não está vendo você' : 'a câmera do tripé não está vendo a bola') : '';
   hudStatus = trackMsg || (sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : 'conecte a raquete no menu'));
 }, 1000);
 
@@ -522,7 +557,8 @@ function nextStroke() {
 }
 function contactPoint(stroke) {
   const sideSign = (stroke === 'fh' ? 1 : -1) * player.side;   // lado do corpo em que a bola passa
-  return new THREE.Vector3(player.shoulder0.x + sideSign * 1.0, player.shoulder0.y - 0.27, PZ - 0.15);
+  const sh = demo && !sens.connected ? player.shoulder : player.shoulder0;   // na demonstração a bola vai onde o corpo está
+  return new THREE.Vector3(sh.x + sideSign * 1.0, sh.y - 0.27, sh.z - 0.15);
 }
 function launch(now) {
   B.stroke = nextStroke(); demoS.mirror = (B.stroke === 'bh') !== (player.side < 0);
@@ -892,14 +928,17 @@ async function enterTV() {
   try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
   tv = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
   saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
+  $('tvbar').style.display = 'flex';
+  if (cfg.track === 'frente' && !(face.cam && face.cam.running)) startFace();
   if (!sens.connected && !demo) showMsg('Sem raquete', '#fde68a', 'conecte no menu ou use a demonstração', 3);
-  else if (!trip.connected) showMsg('Modo TV', '#22d3ee', 'sem a câmera do tripé a quadra não acompanha a cabeça', 3);
+  else if (cfg.track === 'nenhum' || (cfg.track === 'tripe' && !trip.connected)) showMsg('Modo TV', '#22d3ee', 'sem câmera a quadra não acompanha a cabeça', 3);
   setTimeout(() => { recenterHead(); }, 700);
 }
 function exitAny() { if (tv) exitTV(); else exitVR(); }
 function exitTV() {
   stopVoice(); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
-  tv = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none';
+  tv = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('tvbar').style.display = 'none';
+  if (trip.src === 'face') stopFace();
   camera.quaternion.identity(); camera.updateProjectionMatrix();
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
   try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
@@ -929,10 +968,13 @@ $('btDemoVR').onclick = () => {
 };
 $('exitbtn').onclick = exitAny;
 $('btTV').onclick = enterTV;
+$('btFace').onclick = () => { if (face.cam && face.cam.running) { stopFace(); $('btFace').textContent = 'Testar a câmera da frente'; } else { startFace(); $('btFace').textContent = 'Desligar a câmera da frente'; } };
+$('tvRecenter').onclick = (e) => { e.stopPropagation(); recenterAll(); };
+$('tvMenu').onclick = (e) => { e.stopPropagation(); exitAny(); };
 $('btDemoTV').onclick = () => {
   if (!demo) { ensureAudio(); demo = true; sens.connected = false; demoS.phase = 'ready'; $('btDemo').textContent = 'Parar demonstração'; }
   enterTV();
 };
 
 // para testes
-window.__tvr = { voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
