@@ -145,8 +145,15 @@ No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x)
 3. Se a cor da raquete ainda não foi gravada, o app pede: segure a raquete na sua frente, no meio da visão, com o braço esticado, e fique parado. Para gravar de novo, diga "cor".
 4. A raquete aparece onde ela está de verdade, mas só quando está na frente dos seus olhos. Olhe para a bola, como no jogo de verdade, que a câmera vê a raquete chegando.
 5. Valem os mesmos comandos do modo TV: "lançar bola", "saque", "automático", "silêncio", "raquete menor", "abaixe", "está bom", "está ruim". "O que posso falar" mostra a lista no painel, nas duas lentes.
-6. Se a raquete andar ao contrário (sobe quando você desce), diga "câmera invertida". Se andar de lado quando você sobe, diga "gira a câmera" até ficar certo.
+6. Se a raquete andar ao contrário (sobe quando você desce), diga "acertar câmera" (versão 27). "Câmera invertida", "gira a câmera" e "espelha a câmera" mudam na mão.
 7. Os botões da tela não dão para tocar com o iPhone dentro do óculos: no óculos tudo é pela voz.
+
+### Raquete parada quando a cabeça mexe (versão 27)
+1. Depois de gravar a cor, o app pede para acertar a câmera: segure a raquete parada na sua frente e mexa só a cabeça, devagar, para cima, para baixo e para os lados, uns 5 segundos. Ele descobre sozinho o lado certo da imagem e diz "câmera acertada". Isso fica guardado.
+2. Para fazer de novo: diga "acertar câmera". Para desistir no meio: "cancela" (fica como estava).
+3. A vista do óculos olha 15 graus acima da sua cabeça. Assim você abaixa um pouco a cabeça, a câmera vê a raquete, e a quadra continua de frente. "Cabeça mais baixa" aumenta 5 graus, "cabeça mais alta" diminui. "Está bom" guarda.
+4. Quando a raquete sai da câmera, ela fica parada onde estava por 2 segundos e depois some.
+5. Limite: a câmera só vê uns 65 por 50 graus na sua frente. A raquete abaixo da cintura ou atrás do corpo não aparece. A imagem da câmera chega com um pequeno atraso.
 
 ### Quando você pula ou se abaixa
 
