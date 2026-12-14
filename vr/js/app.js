@@ -1,8 +1,13 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=19';
-import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=19';
+import { createHeadCam, HFOV } from './headcam.js?v=20';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=20';
+const APP_V = 20;   // versão: aparece no menu e no quadrinho da raquete
+// o Safari pode guardar a página velha: se houver versão nova no site, recarrega sozinho com o número no endereço
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+  if (j && +j.v > APP_V && !location.search.includes('v=' + j.v)) location.replace(location.pathname + '?v=' + j.v);
+}).catch(() => {});
 
 const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
 const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
@@ -454,7 +459,7 @@ function rcDetect() {
 function rcDiag(r) {
   const e = $('rcNum'); if (!e) return;
   const v = face.cam && face.cam.video, c = diag.center, b = diag.best, f = (x) => Math.round(x * 100);
-  let t = 'vídeo ' + (v ? v.videoWidth + 'x' + v.videoHeight : '?') + ' | brilho médio ' + f(diag.meanV) + '%';
+  let t = 'versão ' + APP_V + ' | vídeo ' + (v ? v.videoWidth + 'x' + v.videoHeight : '?') + ' | brilho médio ' + f(diag.meanV) + '%';
   if (c) t += '\ncentro: matiz ' + Math.round(c.h) + ' sat ' + f(c.s) + ' bri ' + f(c.v);
   t += '\nmais viva ' + f(diag.maxC) + ' limite ' + f(diag.thr);
   if (b) t += '\nmaior pedaço: ' + colorName(b.h) + ' ' + Math.round(b.h) + ', ' + Math.round(b.frac * 1000) / 10 + '%';
@@ -534,14 +539,15 @@ function colorTick(px, now) {
   if (c && near) { if (!st.okSince) st.okSince = now; } else st.okSince = 0;
   st.h = c ? c.h : null; st.cand = c;
   if (c) { rcSay('Achei ' + colorName(c.h) + ' (' + Math.round(c.frac * 1000) / 10 + '% da imagem)'); $('cgTxt').textContent = 'Achei ' + colorName(c.h) + '. Segure parado…'; }
-  else { rcSay('Ainda não vejo uma cor viva'); $('cgTxt').textContent = 'Do seu lugar, mostre a raquete para o iPhone e segure parada uns 2 segundos. Ainda não vejo uma cor viva.'; }
+  else if (diag.meanV < 0.03) { rcSay('A imagem da câmera chega preta para o app'); $('cgTxt').textContent = 'A imagem da câmera chega preta para o app. Mande uma foto desta tela.'; }
+  else { rcSay('Procurando a raquete…'); $('cgTxt').textContent = 'Do seu lugar, mostre a parte azul da raquete para o iPhone e segure parada uns 2 segundos.'; }
   rcDiag();
   if (st.okSince && now - st.okSince > 1500) { colorSave(c); return; }
   if (!c && now - st.lastSay > 9000 && now - st.t0 > 5000) { say('Ainda não vejo a raquete. Mostre a parte colorida para o iPhone.'); st.lastSay = now; }
 }
 function colorNow() {   // voz "pronto" ou o botão: grava a cor que está vendo agora
   const st = rc.step; if (!st || st.done) return;
-  if (st.cand) colorSave(st.cand); else say('Ainda não vejo uma cor viva');
+  if (st.cand) colorSave(st.cand); else if (diag.best && diag.best.n >= 8) colorSave(diag.best); else say('Não achei nenhuma cor na imagem');
 }
 
 // ---- guia da câmera da frente: diz como posicionar o iPhone e onde ficar, e centraliza sozinho

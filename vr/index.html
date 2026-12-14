@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>Treinador VR · Tênis Jorge e Germano</title>
+<meta http-equiv="Cache-Control" content="no-cache"><title>Treinador VR · Tênis Jorge e Germano</title>
 <style>
 :root{--bg:#020617;--card:#0f172a;--line:#1e293b;--mut:#94a3b8;--am:#f59e0b;--em:#10b981;--rd:#ef4444;--cy:#22d3ee}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +60,7 @@ button:disabled{opacity:.45}
 
 <div id="menu">
   <div class="card" style="background:transparent;border:0;padding:0 2px">
-    <h1>🎾 Treinador VR</h1>
+    <h1>🎾 Treinador VR <small style="font-size:12px;opacity:.6">versão 20</small></h1>
     <p class="sub">Tênis Jorge e Germano · raquete com sensor + óculos VR Box</p>
   </div>
 
@@ -151,6 +151,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=19"></script>
+<script type="module" src="js/app.js?v=20"></script>
 </body>
 </html>
