@@ -111,7 +111,7 @@ button:disabled{opacity:.45}
     <div class="row"><label>Quadra mais perto ou mais longe</label><input id="cfgTvView" type="range" min="0" max="12" step="0.5"><span class="val" id="vTvView"></span></div>
     <div class="row"><label>Tamanho da quadra na tela</label><input id="cfgTvZoom" type="range" min="0.4" max="3" step="0.05"><span class="val" id="vTvZoom"></span></div>
     <div class="row"><label>Altura da quadra na tela</label><input id="cfgTvLift" type="range" min="-1.5" max="1.5" step="0.05"><span class="val" id="vTvLift"></span></div>
-    <div class="row"><label>Quando você chega perto ou se afasta da TV</label><select id="cfgTvDepthK"><option value="0">A quadra não muda</option><option value="0.25">Muda pouco</option><option value="1">Muda como numa janela de verdade</option></select></div>
+    <div class="row"><label>Quando você anda para a frente ou para trás</label><select id="cfgTvWalk"><option value="5">Anda na quadra, cada passo vale 5 (dá para subir à rede)</option><option value="8">Anda mais, cada passo vale 8</option><option value="3">Anda menos, cada passo vale 3</option><option value="1">Igual ao passo de verdade</option><option value="0">Não anda (fica no fundo)</option></select></div>
     <button id="btTV" class="ok">Entrar no modo TV</button>
     <button id="btDemoTV" class="ghost">Demonstração na TV (sem placa)</button>
     <p class="small">Ao entrar, a bola espera você ajustar a quadra: diga "mais perto", "mais longe", "maior", "menor", "mais alto" ou "mais baixo" (ou toque nos botões no alto da tela) e, no fim, "esta opção" para guardar e começar. Cada comando mexe bastante; fale um de cada vez, depois que o app terminar de falar. Durante o ajuste nada cobre a quadra: só uma faixa pequena no canto de cima mostra "Ouvindo", a última frase entendida e o valor novo. Os botões do ajuste somem sozinhos; toque na tela para eles voltarem. Se a faixa mostrar "Microfone parado", toque nela. "Ajustar" volta a esse ajuste. Fique no meio, de frente para a TV, na distância marcada, e toque em <b>Recentrar</b> ou diga "recentrar". <b>Menu</b> volta para cá. No teclado: espaço recentra, Esc volta, P pausa. Se a quadra andar para o lado errado quando você anda, mude "Lados da câmera da frente". Os comandos de voz são os mesmos do óculos.</p>
@@ -147,6 +147,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=13"></script>
+<script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>

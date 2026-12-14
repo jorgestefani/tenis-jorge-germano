@@ -13,7 +13,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvDepthK: '0.25', track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -50,7 +50,7 @@ bindCfg('cfgTvRef', 'tvRef', (v) => v, false);
 bindCfg('cfgTvView', 'tvView', m2);
 bindCfg('cfgTvZoom', 'tvZoom', (v) => (+v).toFixed(2).replace('.', ',') + '×');
 bindCfg('cfgTvLift', 'tvLift', m2);
-bindCfg('cfgTvDepthK', 'tvDepthK', (v) => v, false);
+bindCfg('cfgTvWalk', 'tvWalk', (v) => v, false);
 bindCfg('cfgTrack', 'track', (v) => v, false);
 bindCfg('cfgFaceFlip', 'faceFlip', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
@@ -290,6 +290,7 @@ function updatePlayer() {
 // ---------------------------------------------------------------- app do iPhone (câmera mede a posição; Bluetooth pelo app)
 const NATIVE = !!window.__nativeApp;
 const nat = { q: null, p: new THREE.Vector3(), p0: null, track: '', pkts: 0 };
+let tvWalkZ = 0;   // modo TV: quanto você andou na quadra para a frente (negativo) ou para trás
 const bodyOff = new THREE.Vector3();   // quanto o corpo andou desde o recentrar (já virado para a quadra)
 window.__native = {
   frame(px, py, pz, qx, qy, qz, qw, pkts, track) {
@@ -344,7 +345,7 @@ function onTripod(d) {
   const p = tripToCourt(d.a, d.b, d.c);
   if (!trip.sm) trip.sm = p.clone();
   else {   // suaviza: lados e altura respondem rápido; frente e trás (medidos pelo tamanho da bola) mais devagar
-    const ax = 0.6, az = trip.src === 'face' ? 0.08 : 0.18;
+    const ax = 0.6, az = trip.src === 'face' ? 0.12 : 0.18;
     const fr = cfg.tripod === 'front' || trip.src === 'face', kx = fr ? ax : az, kz = fr ? az : ax;
     trip.sm.x += (p.x - trip.sm.x) * kx; trip.sm.y += (p.y - trip.sm.y) * ax; trip.sm.z += (p.z - trip.sm.z) * kz;
   }
@@ -612,7 +613,8 @@ function nextStroke() {
 function contactPoint(stroke) {
   const sideSign = (stroke === 'fh' ? 1 : -1) * player.side;   // lado do corpo em que a bola passa
   const sh = demo && !sens.connected ? player.shoulder : player.shoulder0;   // na demonstração a bola vai onde o corpo está
-  return new THREE.Vector3(sh.x + sideSign * 1.0, sh.y - 0.27, sh.z - 0.15);
+  const z = tv ? player.shoulder.z : sh.z;   // na TV a bola vem até onde você está na quadra (no fundo ou na rede)
+  return new THREE.Vector3(sh.x + sideSign * 1.0, sh.y - 0.27, z - 0.15);
 }
 function launch(now) {
   B.stroke = nextStroke(); demoS.mirror = (B.stroke === 'bh') !== (player.side < 0);
@@ -628,6 +630,9 @@ function launch(now) {
       const err = Math.abs(yC - C.y); if (!best || err < best.err) best = { err, f, vy0 };
     }
     if (best.err < 0.1) break;
+  }
+  if (C.z < 7) {   // você está perto da rede: voleio, a bola chega sem quicar
+    vh = cfg.speed / 3.6; const T = total / vh; best = { vy0: (C.y - start.y + 0.5 * G * T * T) / T };
   }
   const dir = new THREE.Vector3(C.x - start.x, 0, C.z - start.z).normalize();
   B.pos.copy(start); B.vel.set(dir.x * vh, best.vy0, dir.z * vh);
@@ -753,7 +758,7 @@ function updateRacket(now, dt) {
   } else {
     // demo: começa o golpe na hora certa
     if (demoS.phase === 'back' && B.state === 'in' && (now - demoS.t0) > 450) {
-      const eta = (PZ - 0.15 - B.pos.z) / Math.max(1, B.vel.z);
+      const eta = (player.shoulder.z - 0.15 - B.pos.z) / Math.max(1, B.vel.z);
       if (eta < demoS.dur * SWING_CONTACT + 0.01) { demoS.phase = 'swing'; demoS.t0 = now; }
     }
     demoPose(now, R);
@@ -808,8 +813,13 @@ function frameBody(now, dt) {
   if (tv) {
     // modo TV: a tela é uma janela parada; o olho anda com a bola do boné vista pelo tripé
     camera.quaternion.identity();
-    if (trip.connected && trip.raw && trip.ref) { bodyOff.subVectors(trip.raw, trip.ref); bodyOff.z *= cfg.depth === '0' ? 0 : (+cfg.tvDepthK || 0); }   // frente e trás seguem pouco
-    else if (!trip.connected) bodyOff.set(0, 0, 0);
+    // lados e altura: janela de verdade. Frente e trás: você anda na quadra (cada passo vale tvWalk passos), e a janela vai junto,
+    // então a quadra chega mais perto sem "abrir" a imagem
+    if (trip.connected && trip.raw && trip.ref) {
+      bodyOff.subVectors(trip.raw, trip.ref);
+      bodyOff.z = Math.max(1.5 - PZ, Math.min(5, bodyOff.z * (cfg.depth === '0' ? 0 : (+cfg.tvWalk || 0))));   // da rede até perto do alambrado
+    } else if (!trip.connected) bodyOff.set(0, 0, 0);
+    tvWalkZ = bodyOff.z;
     camera.position.copy(player.eye).add(bodyOff); camera.position.z += +cfg.tvView || 0;
     player.shoulder.copy(player.shoulder0).add(bodyOff);
   } else {
@@ -875,7 +885,7 @@ function tvScreen(W, H, real) {
   const y = cfg.tvRef === 'base' ? +cfg.tvH + th / 2 : +cfg.tvH;
   if (real) return { w, h, x: 0, y, z: PZ - (+cfg.tvDist || 2.5) };
   // ajustes de gosto: "maior" põe a janela mais longe do olho; "mais alto" desce a janela (a quadra sobe na tela)
-  return { w, h, x: 0, y: y - (+cfg.tvLift || 0), z: PZ + (+cfg.tvView || 0) - (+cfg.tvDist || 2.5) * (+cfg.tvZoom || 1) };
+  return { w, h, x: 0, y: y - (+cfg.tvLift || 0), z: PZ + tvWalkZ + (+cfg.tvView || 0) - (+cfg.tvDist || 2.5) * (+cfg.tvZoom || 1) };
 }
 // projeção fora do centro: o olho olha pela tela como por uma janela
 function tvProjection(W, H) {

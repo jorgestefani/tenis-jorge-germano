@@ -102,6 +102,8 @@ No iPhone espelhado na TV também funciona (raquete pelo Bluefy), mas o comando 
 3. Em **Modo TV**, deixe "Quem segue a sua cabeça" em **A câmera da frente deste aparelho**. Toque em **Testar a câmera da frente** e libere a câmera: deve aparecer "Vendo você" quando você estiver na distância marcada.
 4. **Entrar no modo TV** (ou a demonstração). Primeiro aparece o guia da câmera: a imagem da câmera com um quadro tracejado e uma frase (também falada) dizendo o que fazer: inclinar o iPhone para trás ou para a frente, dar um passo para um lado, para a frente ou para trás. Quando o seu rosto fica no quadro por 2 segundos, ele centraliza sozinho e passa para o ajuste da quadra. "Já está bom" (ou dizer "pronto") centraliza na hora; "Pular" segue sem centralizar. Para refazer, toque na tela no ajuste e depois em **Câmera**, ou diga "câmera". **Menu** volta para cá.
 
+Andar: para os lados e para cima e para baixo a TV funciona como uma janela. Para a frente e para trás você anda na quadra: cada passo seu vale 5 na quadra (dá para mudar em "Quando você anda para a frente ou para trás"), então chegando 1,5 m mais perto da TV você fica perto da rede, e lá a bola vem sem quicar, para o voleio.
+
 A página acha seus olhos e orelhas na imagem (MediaPipe, roda no próprio celular, nenhuma imagem sai dele). No recentrar ela aprende a sua distância e a inclinação do celular. Se a quadra andar para o lado errado, mude "Lados da câmera da frente".
 No Safari não há Bluetooth, então a raquete de verdade só funciona no Bluefy; a demonstração funciona no Safari.
 
