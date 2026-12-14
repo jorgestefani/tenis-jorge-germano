@@ -25,7 +25,7 @@
 <div class="wrap">
   <h1>Câmera do tripé</h1>
   <div class="card">
-    <div>Código para digitar no óculos:</div>
+    <div>Código para digitar no treinador (óculos ou TV):</div>
     <div class="code" id="code">····</div>
     <div class="st"><span class="dot" id="dNet"></span><span id="sNet">Preparando…</span></div>
     <div class="st"><span class="dot" id="dBall"></span><span id="sBall">Câmera desligada</span></div>
@@ -39,10 +39,10 @@
   <div class="card">
     <b>Como montar</b>
     <ol>
-      <li>Prenda uma bola de tênis amarela no alto do óculos (fita ou elástico).</li>
-      <li>Ponha este iPhone no tripé, deitado, a 2 ou 3 metros de você, mais ou menos na altura da sua cabeça, filmando você de frente.</li>
+      <li>Prenda uma bola de tênis amarela no alto do óculos (fita ou elástico). No modo TV, prenda a bola num boné.</li>
+      <li>Ponha este iPhone no tripé, deitado, a 2 ou 3 metros de você, mais ou menos na altura da sua cabeça, filmando você de frente. No modo TV, deixe-o logo abaixo da TV, no meio, virado para você.</li>
       <li>Em Ajustes &gt; Tela e Brilho &gt; Bloqueio Automático, escolha <b>Nunca</b>, para a tela não apagar.</li>
-      <li>Os dois iPhones no mesmo Wi-Fi. No óculos, no menu do treinador, digite o código acima em <b>Câmera no tripé</b>.</li>
+      <li>Os dois iPhones no mesmo Wi-Fi. No menu do treinador (no óculos ou no Mac da TV), digite o código acima em <b>Câmera no tripé</b>.</li>
       <li>Lugar bem iluminado e sem outras coisas amarelo-limão atrás de você.</li>
     </ol>
     <small>Com o óculos você não enxerga o lugar: use um espaço livre e ande devagar no começo.</small>
@@ -71,10 +71,10 @@
   function startPeer() {
     $('code').textContent = code;
     peer = new Peer('tenisjg-vr-' + code);
-    peer.on('open', function () { setNet('Esperando o óculos conectar', ''); });
+    peer.on('open', function () { setNet('Esperando o treinador conectar', ''); });
     peer.on('connection', function (c) {
       c.on('open', function () { conns.push(c); setNet('Óculos conectado', 'on'); });
-      c.on('close', function () { conns = conns.filter(function (x) { return x !== c; }); if (!conns.length) setNet('O óculos desconectou. Esperando…', 'bad'); });
+      c.on('close', function () { conns = conns.filter(function (x) { return x !== c; }); if (!conns.length) setNet('O treinador desconectou. Esperando…', 'bad'); });
     });
     peer.on('error', function (e) {
       if (e && e.type === 'unavailable-id') { peer.destroy(); newCode(); setTimeout(startPeer, 300); return; }

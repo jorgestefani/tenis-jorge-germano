@@ -12,7 +12,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: '4', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -41,6 +41,12 @@ bindCfg('cfgVoice', 'voice', (v) => v, false);
 bindCfg('cfgSpread', 'spread', (v) => v, false);
 bindCfg('cfgTripod', 'tripod', (v) => v, false);
 bindCfg('cfgDepth', 'depth', (v) => v, false);
+const m2 = (v) => (+v).toFixed(2).replace('.', ',') + ' m';
+bindCfg('cfgTvIn', 'tvIn', (v) => v + ' pol.');
+bindCfg('cfgTvDist', 'tvDist', m2);
+bindCfg('cfgTvH', 'tvH', m2);
+bindCfg('cfgTvRef', 'tvRef', (v) => v, false);
+bindCfg('cfgTvView', 'tvView', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 
 // ---------------------------------------------------------------- cena
@@ -636,7 +642,7 @@ function ballisticDir(from, to, s) {
 }
 
 // ---------------------------------------------------------------- laço principal
-let vr = false, lastT = performance.now(), stillT = 0, lastHud = 0;
+let vr = false, tv = false, lastT = performance.now(), stillT = 0, lastHud = 0;
 const hand = new THREE.Vector3(), butt = new THREE.Vector3(), dLong = new THREE.Vector3();
 function updateRacket(now, dt) {
   const active = sens.connected || demo;
@@ -693,7 +699,7 @@ function showErr(e) {
 }
 function frameBody(now, dt) {
   updateRacket(now, dt);
-  if (vr || demo) {
+  if (vr || tv || demo) {
     if (B.state === 'idle' || (B.state === 'done' && now > B.next)) { B.state = 'wait'; B.next = now + cfg.interval * 1000 - 1100; ball.visible = false; shadow.visible = false; }
     if (B.state === 'wait' && now > B.next) { if (paused) B.next = now + 500; else launch(now); }
   }
@@ -709,6 +715,14 @@ function frameBody(now, dt) {
   if (F.state === 'done' && performance.now() > F.until) { F.state = 'idle'; ball2.visible = shadow2.visible = false; }
   if (flashT > 0) { flashT -= dt; machineLight.intensity = Math.max(0, flashT) * 8; }
   // câmera (com modelo de pescoço)
+  if (tv) {
+    // modo TV: a tela é uma janela parada; o olho anda com a bola do boné vista pelo tripé
+    camera.quaternion.identity();
+    if (trip.connected && trip.raw && trip.ref) { bodyOff.subVectors(trip.raw, trip.ref); if (cfg.depth === '0') bodyOff.z = 0; }
+    else if (!trip.connected) bodyOff.set(0, 0, 0);
+    camera.position.copy(player.eye).add(bodyOff); camera.position.z += +cfg.tvView || 0;
+    player.shoulder.copy(player.shoulder0).add(bodyOff);
+  } else {
   readHead(headQ); camera.quaternion.copy(headYaw).multiply(headQ);
   if (nat.q && nat.p0) {
     // posição medida pela câmera: o corpo anda junto na quadra
@@ -726,9 +740,17 @@ function frameBody(now, dt) {
       player.shoulder.copy(player.shoulder0).add(bodyOff);
     }
   }
-  // painel na frente
-  hud.position.copy(camera.position).add(new THREE.Vector3(0, -0.32, -1.6).applyQuaternion(camera.quaternion));
-  hud.quaternion.copy(camera.quaternion);
+  }
+  // painel na frente (no modo TV fica colado na parte de baixo da tela)
+  if (tv) {
+    const S = tvScreen(lastW || innerWidth, lastH || innerHeight), k = S.w / 1.9;
+    hud.scale.setScalar(k); hud.quaternion.identity();
+    hud.position.set(S.x, S.y - S.h / 2 + 0.24 * k, S.z + 0.01);
+  } else {
+    hud.scale.setScalar(1);
+    hud.position.copy(camera.position).add(new THREE.Vector3(0, -0.32, -1.6).applyQuaternion(camera.quaternion));
+    hud.quaternion.copy(camera.quaternion);
+  }
   if (now - lastHud > 250 || now < hudMsg.until + 50) { drawHud(); lastHud = now; }
   if (marker.visible) marker.material.opacity = Math.max(0, marker.material.opacity - dt * 0.25); else marker.material.opacity = 1;
   render();
@@ -755,12 +777,33 @@ function applyRot(rot, sw, sh) {
   st.width = sh + 'px'; st.height = sw + 'px'; st.transformOrigin = '0 0';
   st.transform = rot > 0 ? `translate(${sw}px,0) rotate(90deg)` : `translate(0,${sh}px) rotate(-90deg)`;
 }
+// modo TV: tamanho e lugar da tela de verdade, no mundo da quadra
+function tvScreen(W, H) {
+  const d = (+cfg.tvIn || 85) * 0.0254, tw = d * 16 / Math.sqrt(337), th = d * 9 / Math.sqrt(337);
+  let w = tw, h = tw * H / W;                    // imagem espelhada mais larga que 16:9 fica com faixas pretas
+  if (h > th) { h = th; w = th * W / H; }
+  const y = cfg.tvRef === 'base' ? +cfg.tvH + th / 2 : +cfg.tvH;
+  return { w, h, x: 0, y, z: PZ + (+cfg.tvView || 0) - (+cfg.tvDist || 2.5) };
+}
+// projeção fora do centro: o olho olha pela tela como por uma janela
+function tvProjection(W, H) {
+  const S = tvScreen(W, H), E = camera.position, n = camera.near;
+  const dist = Math.max(0.3, E.z - S.z), k = n / dist;
+  const l = (S.x - S.w / 2 - E.x) * k, r = (S.x + S.w / 2 - E.x) * k;
+  const b = (S.y - S.h / 2 - E.y) * k, t = (S.y + S.h / 2 - E.y) * k;
+  camera.projectionMatrix.makePerspective(l, r, t, b, n, camera.far);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
 function render() {
   const sw = window.innerWidth, sh = window.innerHeight;
   // no óculos com a tela em pé (rotação travada), desenha deitado e gira o quadro
   if (vr && sh > sw) { if (!vrRot || (cfg.rot === 'auto' && performance.now() - vrRotT > 1500)) { vrRot = guessRot(); vrRotT = performance.now(); } } else vrRot = 0;
   const W = vrRot ? sh : sw, H = vrRot ? sw : sh;
   if (W !== lastW || H !== lastH || vrRot !== lastRot) { renderer.setSize(W, H, false); applyRot(vrRot, sw, sh); lastW = W; lastH = H; lastRot = vrRot; }
+  if (tv) {
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+    tvProjection(W, H); renderer.render(scene, camera); return;
+  }
   if (!vr) {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
     camera.aspect = W / H; camera.updateProjectionMatrix(); renderer.render(scene, camera); return;
@@ -804,7 +847,7 @@ const VOICE = [
   [/recentra|centro|frente/, () => { recenterAll(); say('recentrado'); }],
   [/pausa|parar|para a bola/, () => { paused = true; showMsg('Pausa', '#fde68a', 'diga "continuar"', 2); say('pausa'); }],
   [/continua|jogar|volta/, () => { paused = false; showMsg('Jogando', '#10b981', '', 1.5); say('continuando'); }],
-  [/menu|sair/, () => exitVR()],
+  [/menu|sair/, () => exitAny()],
   [/comando|ajuda/, () => say('Diga: mais perto, mais longe, imagem maior, imagem menor, abrir, fechar, mais rápido, devagar, e no fim, esta opção.')],
 ];
 function voiceCmd(text) {
@@ -818,7 +861,7 @@ function startVoice() {
     rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = false;
     rec.onresult = (e) => { const r = e.results[e.results.length - 1]; if (r && r[0]) voiceCmd(r[0].transcript); };
     rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceOn = false; showMsg('Microfone bloqueado', '#fde68a', 'libere o microfone para usar a voz', 3); } };
-    rec.onend = () => { if (voiceOn && vr) setTimeout(() => { try { rec.start(); } catch (e) {} }, 250); };
+    rec.onend = () => { if (voiceOn && (vr || tv)) setTimeout(() => { try { rec.start(); } catch (e) {} }, 250); };
     voiceOn = true; rec.start();
   } catch (e) { voiceOn = false; }
 }
@@ -843,11 +886,35 @@ function exitVR() {
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
   try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
 }
+async function enterTV() {
+  ensureAudio();
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
+  tv = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
+  saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
+  if (!sens.connected && !demo) showMsg('Sem raquete', '#fde68a', 'conecte no menu ou use a demonstração', 3);
+  else if (!trip.connected) showMsg('Modo TV', '#22d3ee', 'sem a câmera do tripé a quadra não acompanha a cabeça', 3);
+  setTimeout(() => { recenterHead(); }, 700);
+}
+function exitAny() { if (tv) exitTV(); else exitVR(); }
+function exitTV() {
+  stopVoice(); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
+  tv = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none';
+  camera.quaternion.identity(); camera.updateProjectionMatrix();
+  try { wakeLock?.release(); } catch (e) {} wakeLock = null;
+  try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
+}
+window.addEventListener('keydown', (e) => {
+  if (!vr && !tv) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); recenterAll(); }
+  else if (e.key === 'Escape') exitAny();
+  else if (e.key === 'p' || e.key === 'P') { paused = !paused; showMsg(paused ? 'Pausa' : 'Jogando', paused ? '#fde68a' : '#10b981', '', 1.5); }
+});
 function checkRot() { $('rot').style.display = 'none'; }
 window.addEventListener('resize', checkRot);
 let pressT = 0, pressTimer = null;
-canvas.addEventListener('pointerdown', () => { if (!vr) return; pressT = performance.now(); pressTimer = setTimeout(() => { pressTimer = null; exitVR(); }, 900); });
-canvas.addEventListener('pointerup', () => { if (!vr || !pressTimer) return; clearTimeout(pressTimer); pressTimer = null; recenterAll(); });
+canvas.addEventListener('pointerdown', () => { if (!vr && !tv) return; pressT = performance.now(); pressTimer = setTimeout(() => { pressTimer = null; exitAny(); }, 900); });
+canvas.addEventListener('pointerup', () => { if ((!vr && !tv) || !pressTimer) return; clearTimeout(pressTimer); pressTimer = null; recenterAll(); });
 
 $('btConnect').onclick = connectBT;
 $('btTrip').onclick = connectTripod;
@@ -860,7 +927,12 @@ $('btDemoVR').onclick = () => {
   if (!demo) { ensureAudio(); demo = true; sens.connected = false; demoS.phase = 'ready'; $('btDemo').textContent = 'Parar demonstração'; }
   enterVR();
 };
-$('exitbtn').onclick = exitVR;
+$('exitbtn').onclick = exitAny;
+$('btTV').onclick = enterTV;
+$('btDemoTV').onclick = () => {
+  if (!demo) { ensureAudio(); demo = true; sens.connected = false; demoS.phase = 'ready'; $('btDemo').textContent = 'Parar demonstração'; }
+  enterTV();
+};
 
 // para testes
-window.__tvr = { voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

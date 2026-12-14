@@ -80,3 +80,16 @@ Na página, o iPhone só sabe para onde a cabeça vira. O app da pasta `app-ios`
 usa a câmera de trás para medir quanto você anda, e também conecta a raquete
 pelo Bluetooth sem precisar do Bluefy. Instalação pelo Xcode do Mac: veja
 `app-ios/COMO-INSTALAR.md`.
+
+
+## Modo TV (sem óculos)
+
+A TV vira uma janela para a quadra. O desenho usa o tamanho da tela, a sua distância e a altura da TV do piso para a quadra ficar no tamanho e na altura certos.
+
+1. Ligue o Mac na TV (cabo HDMI ou AirPlay) e abra a página do treinador no Chrome, na tela da TV.
+2. Em **Modo TV**, marque o tamanho (85 pol.), a sua distância até a TV e a altura da TV do piso (1,5 m), e diga se essa altura é até o meio ou até a borda de baixo da tela.
+3. Para a quadra acompanhar a cabeça: iPhone 6s no tripé logo abaixo da TV, no meio, virado para você, com a página da câmera aberta; bola de tênis presa num boné; digite o código em **Câmera no tripé** e conecte.
+4. **Entrar no modo TV** (ou a demonstração). Fique no meio, na distância marcada, e aperte espaço para recentrar. Esc volta ao menu, P pausa.
+
+"Um pouco atrás" põe você 4 m atrás da janela, para ver a bola chegar na raquete. "No meu lugar" é a janela exata, mas a bola sai da tela no último metro.
+No iPhone espelhado na TV também funciona (raquete pelo Bluefy), mas o comando de voz pode não funcionar lá.

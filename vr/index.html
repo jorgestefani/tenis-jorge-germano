@@ -85,6 +85,19 @@ button:disabled{opacity:.45}
   </div>
 
   <div class="card">
+    <h2>Modo TV (quadra na televisão)</h2>
+    <p class="small">Sem óculos: a TV vira uma janela para a quadra. Com a câmera do tripé ligada (o iPhone 6s embaixo da TV, virado para você, e a bola de tênis presa num boné), a quadra fica parada quando você anda para os lados ou se abaixa. Funciona melhor no Chrome do Mac ligado na TV (cabo HDMI ou AirPlay), onde a raquete e a voz funcionam.</p>
+    <div class="row"><label>Tamanho da TV</label><input id="cfgTvIn" type="range" min="32" max="100" step="1"><span class="val" id="vTvIn"></span></div>
+    <div class="row"><label>Sua distância até a TV</label><input id="cfgTvDist" type="range" min="1.2" max="5" step="0.1"><span class="val" id="vTvDist"></span></div>
+    <div class="row"><label>Altura da TV do piso</label><input id="cfgTvH" type="range" min="0.3" max="2.2" step="0.05"><span class="val" id="vTvH"></span></div>
+    <div class="row"><label>Essa altura é medida até</label><select id="cfgTvRef"><option value="centro">O meio da tela</option><option value="base">A borda de baixo da tela</option></select></div>
+    <div class="row"><label>Onde você fica na quadra</label><select id="cfgTvView"><option value="4">Um pouco atrás (vejo a bola chegar na raquete)</option><option value="0">No meu lugar (a bola sai da tela perto de mim)</option></select></div>
+    <button id="btTV" class="ok">Entrar no modo TV</button>
+    <button id="btDemoTV" class="ghost">Demonstração na TV (sem placa)</button>
+    <p class="small">Fique no meio, de frente para a TV, na distância marcada, e aperte <b>espaço</b> (ou clique na imagem) para recentrar. <b>Esc</b> ou clique longo volta para este menu, <b>P</b> pausa. Os comandos de voz são os mesmos do óculos.</p>
+  </div>
+
+  <div class="card">
     <h2>Ajustes</h2>
     <div class="row"><label>Mão que joga</label><select id="cfgHand"><option value="D">Direita</option><option value="E">Esquerda</option></select></div>
     <div class="row"><label>Sua altura</label><input id="cfgHeight" type="range" min="140" max="205" step="1"><span class="val" id="vHeight"></span></div>
@@ -114,6 +127,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=7"></script>
+<script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>
