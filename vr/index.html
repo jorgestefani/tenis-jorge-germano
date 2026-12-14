@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Treinador VR · Tênis Jorge e Germano</title>
+<style>
+:root{--bg:#020617;--card:#0f172a;--line:#1e293b;--mut:#94a3b8;--am:#f59e0b;--em:#10b981;--rd:#ef4444;--cy:#22d3ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#menu{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(2,6,23,.94);padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);z-index:5}
+#menu.hide{display:none}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 auto 12px;max-width:560px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--cy)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 14px;width:100%;margin:5px 0;color:#0b1120;background:#e2e8f0;cursor:pointer}
+button.pri{background:var(--am)}
+button.ok{background:var(--em)}
+button.ghost{background:transparent;color:#e2e8f0;border:1px solid #334155}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;font-size:14px}
+.row label{flex:1}
+.row input[type=range]{flex:1.2}
+.row select,.row input[type=number]{font:inherit;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 8px}
+.val{min-width:64px;text-align:right;color:var(--am);font-variant-numeric:tabular-nums}
+#bt{font-size:13px;color:var(--mut);margin:6px 0 0;line-height:1.4}
+#bt b{color:#e2e8f0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#475569;margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--em)}.dot.demo{background:var(--am)}
+#calmsg{font-size:15px;min-height:44px;margin:8px 0;color:#fde68a;line-height:1.35}
+.small{font-size:12px;color:var(--mut);line-height:1.45}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:#000;z-index:4;font-size:18px;padding:30px;color:#fde68a}
+#exitbtn{position:fixed;top:0;left:50%;transform:translateX(-50%);width:54px;height:30px;border-radius:0 0 10px 10px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;padding:0;margin:0;z-index:3;display:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="exitbtn">menu</button>
+<div id="rot">Gire o celular na horizontal<br>e encaixe no óculos.</div>
+
+<div id="menu">
+  <div class="card" style="background:transparent;border:0;padding:0 2px">
+    <h1>🎾 Treinador VR</h1>
+    <p class="sub">Tênis Jorge e Germano · raquete com sensor + óculos VR Box</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Raquete</h2>
+    <button id="btConnect" class="pri">Conectar raquete (Bluetooth)</button>
+    <button id="btDemo" class="ghost">Modo demonstração (sem placa)</button>
+    <div id="bt"><span class="dot" id="btDot"></span><span id="btTxt">Raquete desconectada</span></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Calibrar a raquete</h2>
+    <p class="small">Faça uma vez com a placa já presa no cabo. Segure a raquete parada em cada passo.</p>
+    <div id="calmsg"></div>
+    <button id="btCal" disabled>Calibrar (2 passos)</button>
+    <button id="btRecenter" class="ghost" disabled>Só recentrar (raquete apontando para a frente)</button>
+  </div>
+
+  <div class="card">
+    <h2>3. Jogar</h2>
+    <button id="btEnter" class="ok">Entrar no óculos</button>
+    <p class="small">Dentro do óculos: <b>toque na tela</b> ou aperte o <b>botão da placa</b> para recentrar (olhe para a frente com a raquete apontando para a frente). Toque longo na tela volta para este menu.</p>
+  </div>
+
+  <div class="card">
+    <h2>Ajustes</h2>
+    <div class="row"><label>Mão que joga</label><select id="cfgHand"><option value="D">Direita</option><option value="E">Esquerda</option></select></div>
+    <div class="row"><label>Sua altura</label><input id="cfgHeight" type="range" min="140" max="205" step="1"><span class="val" id="vHeight"></span></div>
+    <div class="row"><label>Golpe treinado</label><select id="cfgSide"><option value="fh">Forehand</option><option value="bh">Backhand</option><option value="alt">Alternado</option><option value="rnd">Aleatório</option></select></div>
+    <div class="row"><label>Velocidade da bola</label><input id="cfgSpeed" type="range" min="30" max="110" step="5"><span class="val" id="vSpeed"></span></div>
+    <div class="row"><label>Intervalo entre bolas</label><input id="cfgInterval" type="range" min="2" max="8" step="0.5"><span class="val" id="vInterval"></span></div>
+    <div class="row"><label>Ajuda para acertar</label><select id="cfgAssist"><option value="0.45">Fácil</option><option value="0.3">Médio</option><option value="0.18">Real</option></select></div>
+    <div class="row"><label>Distância entre as lentes</label><input id="cfgIpd" type="range" min="50" max="75" step="1"><span class="val" id="vIpd"></span></div>
+    <div class="row"><label>Campo de visão</label><input id="cfgFov" type="range" min="60" max="100" step="1"><span class="val" id="vFov"></span></div>
+    <div class="row"><label>Recentrar sozinho (raquete parada à frente)</label><select id="cfgAuto"><option value="1">Sim</option><option value="0">Não</option></select></div>
+    <p class="small">Se a imagem ficar dupla no óculos, mexa na distância entre as lentes até as duas se juntarem.</p>
+  </div>
+
+  <div class="card small">
+    No iPhone, o Safari não acessa Bluetooth. Para usar a placa, abra esta página no app gratuito <b>Bluefy – Web BLE Browser</b>. No Safari funciona o modo demonstração.
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+# Treinador de tênis em realidade virtual
+
+Você coloca o iPhone no óculos, prende a placa no cabo da raquete e, quando balança a raquete, vê ela se mexer numa quadra 3D, com uma máquina de bolas jogando para você.
+
+## O que tem nesta pasta
+
+- `index.html` e `js/`: a página do treinador (quadra 3D, tela dividida para o óculos, movimento da cabeça, raquete, máquina de bolas, placar e modo demonstração).
+- `firmware/raquete_esp32/raquete_esp32.ino`: programa da placa recomendada (M5StickC Plus2) ou de um ESP32 com MPU6050.
+- `firmware/raquete_xiao_sense/raquete_xiao_sense.ino`: programa da alternativa menor (XIAO nRF52840 Sense).
+
+## 1. Placa para a raquete
+
+**Recomendada: M5StickC Plus2.** Já vem com bateria, sensor de movimento (até 16 g e 2000 graus por segundo), botão e caixinha. Não precisa soldar nada.
+
+Alternativas:
+- **ESP32 + MPU6050** que você já tem: funciona com o mesmo programa. Precisa de uma bateria e de prender tudo firme.
+- **XIAO nRF52840 Sense**: menor e mais leve, mas a bateria tem que ser soldada.
+
+## 2. Gravar o programa na placa (Arduino IDE)
+
+1. Em Preferências, em "URLs adicionais", coloque `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
+2. No Gerenciador de Placas, instale "esp32 by Espressif" (versão 3.x).
+3. Abra `firmware/raquete_esp32/raquete_esp32.ino`.
+4. No topo do arquivo, deixe `#define PLACA_M5STICKC_PLUS2`. Se for ESP32 com MPU6050, troque por `#define PLACA_ESP32_MPU6050` (SDA no pino 21, SCL no 22).
+5. Escolha a placa "M5StickC Plus2" (ou "ESP32 Dev Module") e a porta USB, e clique em Carregar.
+6. Depois de ligar, deixe a placa parada 2 segundos (o LED pisca enquanto ela mede o sensor).
+
+Não precisa de nenhuma biblioteca extra.
+
+Para o XIAO: instale "Seeed nRF52 mbed-enabled Boards", e as bibliotecas "ArduinoBLE" e "Seeed Arduino LSM6DS3".
+
+## 3. Prender na raquete
+
+Prenda a placa na tampa da ponta do cabo, com fita dupla face forte e uma volta de fita isolante ou abraçadeira. Ela não pode girar nem balançar. A posição exata não importa, porque a calibração corrige.
+
+## 4. Abrir no iPhone
+
+O Safari do iPhone não conversa com Bluetooth de placas. Por isso use o app grátis **Bluefy – Web BLE Browser** (App Store).
+
+1. Abra o endereço da página no Bluefy.
+2. Toque em "Conectar raquete" e escolha "Raquete-Tenis".
+3. Calibrar: siga os dois passos da tela (raquete apontando para cima, depois raquete para a frente com as cordas em pé).
+4. Ajuste mão (direita ou esquerda), altura, golpe, velocidade e dificuldade.
+5. Toque em "Entrar no óculos", vire o celular deitado e encaixe no óculos.
+
+No jogo:
+- Toque na tela, aperte o botão da placa ou dê duas batidinhas leves no aro: recentra a raquete para a frente.
+- Toque longo na tela: volta ao menu.
+
+Sem a placa, o botão "Modo demonstração" mostra a raquete batendo sozinha, para você ver a quadra no óculos.
+
+## 5. Ajuste do óculos
+
+Se a imagem ficar dupla, mude "Distância entre as lentes" em Ajustes até as duas imagens se juntarem. "Campo de visão" deixa a quadra mais perto ou mais longe.
+
+## O que ainda não foi testado
+
+- O programa da placa não foi compilado aqui (não havia o Arduino IDE). Se der erro ao compilar, me mande a mensagem.
+- Não consegui ver a aparência da página aqui. A física, a calibração e o modo óculos foram testados por simulação.
+- O Bluefy diz que tem Bluetooth na página, mas não confirmei se ele passa o movimento da cabeça. Se a quadra não acompanhar a cabeça, me avise.

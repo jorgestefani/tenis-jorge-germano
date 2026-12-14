@@ -1,0 +1,654 @@
+// Treinador VR — Tênis Jorge e Germano
+// Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
+import * as THREE from './three.module.min.js';
+
+const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
+const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
+const $ = (id) => document.getElementById(id);
+const DEG = Math.PI / 180;
+const G = 9.81, BALL_R = 0.033;
+const PZ = 12.5;            // jogador logo atrás da linha de base (z positivo), olhando para -Z
+const PX_PER_MM = 6.4;      // pontos de tela por mm no iPhone (aprox.)
+const Y = new THREE.Vector3(0, 1, 0);
+
+// ---------------------------------------------------------------- ajustes
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 80, auto: '1' };
+const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
+const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
+function bindCfg(id, key, fmt, num = true) {
+  const el = $(id), out = $('v' + key[0].toUpperCase() + key.slice(1));
+  el.value = cfg[key];
+  const upd = () => { cfg[key] = num && el.type === 'range' ? +el.value : el.value; if (out) out.textContent = fmt(cfg[key]); saveCfg(); onCfg(); };
+  el.addEventListener('input', upd); el.addEventListener('change', upd);
+  if (out) out.textContent = fmt(cfg[key]);
+}
+bindCfg('cfgHand', 'hand', (v) => v, false);
+bindCfg('cfgHeight', 'height', (v) => (v / 100).toFixed(2).replace('.', ',') + ' m');
+bindCfg('cfgSide', 'side', (v) => v, false);
+bindCfg('cfgSpeed', 'speed', (v) => v + ' km/h');
+bindCfg('cfgInterval', 'interval', (v) => String(v).replace('.', ',') + ' s');
+bindCfg('cfgAssist', 'assist', (v) => v, false);
+bindCfg('cfgIpd', 'ipd', (v) => v + ' mm');
+bindCfg('cfgFov', 'fov', (v) => v + '°');
+bindCfg('cfgAuto', 'auto', (v) => v, false);
+function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
+
+// ---------------------------------------------------------------- cena
+const canvas = $('cv');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fd0f5);
+scene.fog = new THREE.Fog(0x8fd0f5, 45, 120);
+const camera = new THREE.PerspectiveCamera(cfg.fov, 1, 0.03, 200);
+const eyeCam = new THREE.PerspectiveCamera(cfg.fov, 1, 0.03, 200);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3d5a3d, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(6, 18, 9); scene.add(sun);
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.userData = { canvas: c, ctx: g }; return t;
+}
+function flat(w, d, color, y = 0, x = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); return m;
+}
+
+// céu
+{
+  const geo = new THREE.SphereGeometry(150, 24, 12);
+  const col = [], p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const t = Math.max(0, p.getY(i) / 150);
+    const c = new THREE.Color(0xcfe9fb).lerp(new THREE.Color(0x3d8fd6), Math.pow(t, 0.6));
+    col.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
+}
+// chão e quadra (medidas oficiais)
+flat(120, 120, 0x4c8a3c, -0.01);
+flat(21, 38, 0x2f7a5a, 0.0);                  // área em volta da quadra
+flat(10.97, 23.77, 0x2b5f9e, 0.002);          // quadra (duplas)
+{
+  const lm = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+  const L = (x1, z1, x2, z2, w = 0.05) => {
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(len + w, w), lm);
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(dz, dx);
+    m.position.set((x1 + x2) / 2, 0.004, (z1 + z2) / 2); scene.add(m);
+  };
+  const BZ = 11.885, DX = 5.485, SX = 4.115, SZ = 6.4;
+  L(-DX, BZ, DX, BZ, 0.1); L(-DX, -BZ, DX, -BZ, 0.1);
+  L(-DX, -BZ, -DX, BZ); L(DX, -BZ, DX, BZ); L(-SX, -BZ, -SX, BZ); L(SX, -BZ, SX, BZ);
+  L(-SX, SZ, SX, SZ); L(-SX, -SZ, SX, -SZ); L(0, -SZ, 0, SZ);
+  L(0, BZ, 0, BZ - 0.1); L(0, -BZ, 0, -BZ + 0.1);
+}
+// rede
+const netH = (x) => 0.914 + (1.07 - 0.914) * Math.min(1, (x / 6.4) ** 2);
+{
+  const tex = canvasTex(64, 64, (g, w, h) => { g.strokeStyle = '#111'; g.lineWidth = 6; g.strokeRect(0, 0, w, h); });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(320, 26);
+  const geo = new THREE.PlaneGeometry(12.8, 1, 64, 1), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) > 0 ? netH(x) : 0.02); }
+  geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })));
+  const pts = []; for (let i = 0; i <= 40; i++) { const x = -6.4 + 12.8 * i / 40; pts.push(new THREE.Vector3(x, netH(x), 0)); }
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.025, 6), new THREE.MeshLambertMaterial({ color: 0xffffff })));
+  for (const sx of [-6.4, 6.4]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.1, 10), new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
+    post.position.set(sx, 0.55, 0); scene.add(post);
+  }
+}
+// alambrado e faixa
+{
+  const fm = new THREE.MeshLambertMaterial({ color: 0x1d4730, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.6), fm); m.position.set(x, 1.8, z); m.rotation.y = ry; scene.add(m); };
+  wall(21, 0, -19, 0); wall(21, 0, 19, 0); wall(38, -10.5, 0, Math.PI / 2); wall(38, 10.5, 0, Math.PI / 2);
+  const banner = canvasTex(1024, 128, (g, w, h) => {
+    g.fillStyle = '#0b1120'; g.fillRect(0, 0, w, h); g.fillStyle = '#f59e0b';
+    g.font = 'bold 72px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TÊNIS JORGE E GERMANO', w / 2, h / 2 + 4);
+  });
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.25), new THREE.MeshBasicMaterial({ map: banner }));
+  b.position.set(0, 1.1, -18.95); scene.add(b);
+}
+// placar
+const board = canvasTex(1024, 300, () => {});
+{
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.05), new THREE.MeshBasicMaterial({ map: board }));
+  m.position.set(0, 4.9, -18.9); scene.add(m);
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 4, 0.15), new THREE.MeshLambertMaterial({ color: 0x111827 }));
+  pole.position.set(0, 1.9, -19.05); scene.add(pole);
+}
+// lançador de bolas
+const machine = new THREE.Group();
+{
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.75, 0.6), new THREE.MeshLambertMaterial({ color: 0x374151 }));
+  body.position.y = 0.375; machine.add(body);
+  const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.3, 14), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+  hop.position.y = 0.9; machine.add(hop);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.4, 12), new THREE.MeshLambertMaterial({ color: 0x111827 }));
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.6, 0.35); machine.add(barrel);
+  machine.position.set(0, 0, -12.6); scene.add(machine);
+}
+
+// bola, sombra e marcador
+const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 18, 12), new THREE.MeshLambertMaterial({ color: 0xd9f43a, emissive: 0x2a3300 }));
+ball.visible = false; scene.add(ball);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; shadow.visible = false; scene.add(shadow);
+const marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 24), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, depthWrite: false }));
+marker.rotation.x = -Math.PI / 2; marker.visible = false; scene.add(marker);
+
+// ---------------------------------------------------------------- raquete (origem = ponta do cabo, eixo +Y ao longo da raquete)
+const HEAD_Y = 0.50;
+const racket = new THREE.Group();
+{
+  const black = new THREE.MeshLambertMaterial({ color: 0x111111 });
+  const frameM = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.016, 0.2, 10), black); grip.position.y = 0.1; racket.add(grip);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 10), black); cap.position.y = 0.006; racket.add(cap);
+  const bar = (a, b, r, m) => {
+    const d = new THREE.Vector3().subVectors(b, a), mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), m);
+    mesh.position.copy(a).addScaledVector(d, 0.5); mesh.quaternion.setFromUnitVectors(Y, d.normalize()); racket.add(mesh);
+  };
+  bar(new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(0.075, 0.355, 0), 0.008, frameM);
+  bar(new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(-0.075, 0.355, 0), 0.008, frameM);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.075, 8, 56), frameM);
+  ring.scale.set(0.128, 0.162, 0.14); ring.position.y = HEAD_Y; racket.add(ring);
+  const st = canvasTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(245,245,245,0.9)'; g.lineWidth = 3;
+    for (let i = 8; i < w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  });
+  const strings = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ map: st, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
+  strings.scale.set(0.122, 0.156, 1); strings.position.y = HEAD_Y; racket.add(strings);
+}
+racket.visible = false; scene.add(racket);
+// rastro da cabeça da raquete
+const TRAIL = 18;
+const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(TRAIL * 3), 3));
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.6 }));
+trail.frustumCulled = false; scene.add(trail);
+const trailPts = [];
+
+// ---------------------------------------------------------------- painel na frente dos olhos
+const hudTex = canvasTex(768, 256, () => {});
+const hud = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.4), new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+hud.renderOrder = 10; scene.add(hud);
+let hudMsg = { big: '', color: '#fff', small: '', until: 0 };
+function showMsg(big, color = '#ffffff', small = '', secs = 2.2) { hudMsg = { big, color, small, until: performance.now() + secs * 1000 }; drawHud(); }
+let hudStatus = '';
+function drawHud() {
+  const g = hudTex.userData.ctx, w = 768, h = 256; g.clearRect(0, 0, w, h);
+  const now = performance.now(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (now < hudMsg.until) {
+    g.fillStyle = 'rgba(2,6,23,0.55)'; roundRect(g, 84, 18, 600, hudMsg.small ? 170 : 120, 26); g.fill();
+    g.fillStyle = hudMsg.color; g.font = 'bold 84px system-ui,sans-serif'; g.fillText(hudMsg.big, w / 2, 80);
+    if (hudMsg.small) { g.fillStyle = '#e2e8f0'; g.font = '600 40px system-ui,sans-serif'; g.fillText(hudMsg.small, w / 2, 152); }
+  }
+  if (hudStatus) { g.fillStyle = '#fde68a'; g.font = '600 34px system-ui,sans-serif'; g.fillText(hudStatus, w / 2, 226); }
+  hudTex.needsUpdate = true;
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+// ---------------------------------------------------------------- placar
+const stats = { balls: 0, hits: 0, inn: 0, net: 0, out: 0, miss: 0, best: 0, last: 0, streak: 0, bestStreak: 0 };
+function drawBoard() {
+  const g = board.userData.ctx, w = 1024, h = 300;
+  g.fillStyle = '#0b1120'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f59e0b'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#f59e0b'; g.font = 'bold 44px system-ui,sans-serif';
+  g.fillText('TREINADOR VR', 36, 52);
+  g.textAlign = 'right'; g.fillStyle = '#94a3b8'; g.font = '600 34px system-ui,sans-serif';
+  g.fillText(`bolas ${stats.balls}`, w - 36, 52);
+  const cell = (x, label, val, col) => {
+    g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 30px system-ui,sans-serif'; g.fillText(label, x, 128);
+    g.fillStyle = col; g.font = 'bold 76px system-ui,sans-serif'; g.fillText(val, x, 200);
+  };
+  cell(130, 'acertos', stats.hits, '#e2e8f0'); cell(330, 'dentro', stats.inn, '#10b981'); cell(520, 'rede', stats.net, '#ef4444');
+  cell(700, 'fora', stats.out, '#f97316'); cell(880, 'sequência', stats.streak, '#22d3ee');
+  g.textAlign = 'center'; g.fillStyle = '#cbd5e1'; g.font = '600 30px system-ui,sans-serif';
+  g.fillText(`último golpe ${stats.last} km/h · melhor ${stats.best} km/h · melhor sequência ${stats.bestStreak}`, w / 2, 270);
+  board.needsUpdate = true;
+}
+drawBoard();
+
+// ---------------------------------------------------------------- som
+let ac = null;
+function ensureAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function tone(f, d, type = 'sine', vol = 0.18, f2 = 0, delay = 0) {
+  if (!ac) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+}
+function noise(d, vol = 0.3) {
+  if (!ac) return; const n = ac.sampleRate * d, buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800;
+  s.buffer = buf; g.gain.value = vol; s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+const sfx = {
+  launch: () => tone(260, 0.18, 'triangle', 0.12, 120),
+  hit: () => { noise(0.08, 0.6); tone(190, 0.09, 'triangle', 0.3); },
+  bounce: () => tone(140, 0.05, 'sine', 0.08),
+  inn: () => { tone(880, 0.12, 'sine', 0.16); tone(1320, 0.18, 'sine', 0.16, 0, 0.11); },
+  out: () => tone(220, 0.35, 'sawtooth', 0.08, 150),
+  net: () => tone(110, 0.3, 'square', 0.08),
+  ok: () => tone(660, 0.12, 'sine', 0.15),
+};
+function say(t) {
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+
+// ---------------------------------------------------------------- jogador e cabeça
+const player = { eye: new THREE.Vector3(), shoulder: new THREE.Vector3(), side: 1 };
+function updatePlayer() {
+  const h = cfg.height / 100;
+  player.side = cfg.hand === 'E' ? -1 : 1;
+  player.eye.set(0, h - 0.11, PZ);
+  player.shoulder.set(player.side * 0.19, h - 0.36, PZ);
+}
+updatePlayer();
+
+let devOri = null, gotOri = false;
+window.addEventListener('deviceorientation', (e) => { if (e.alpha != null) { devOri = e; gotOri = true; } });
+const headQ = new THREE.Quaternion(), headYaw = new THREE.Quaternion(), tmpQ = new THREE.Quaternion();
+const qx90 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), zee = new THREE.Vector3(0, 0, 1), eul = new THREE.Euler();
+const screenAngle = () => (screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0));
+function readHead(out) {
+  if (!devOri) { out.setFromEuler(eul.set(-8 * DEG, 0, 0, 'YXZ')); return; }
+  eul.set(devOri.beta * DEG, devOri.alpha * DEG, -devOri.gamma * DEG, 'YXZ');
+  out.setFromEuler(eul).multiply(qx90).multiply(tmpQ.setFromAxisAngle(zee, -screenAngle() * DEG));
+}
+// ângulo para girar em volta do eixo vertical e levar a direção v para a frente (-Z)
+const yawTo = (v) => Math.PI - Math.atan2(v.x, v.z);
+function recenterHead() {
+  readHead(headQ); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(headQ);
+  headYaw.setFromAxisAngle(Y, yawTo(f));
+}
+
+// ---------------------------------------------------------------- sensor da raquete
+const Cq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2); // Terra (Z p/ cima) -> cena (Y p/ cima)
+const sens = { q: new THREE.Quaternion(), gyro: new THREE.Vector3(), acc: 1, btn: -1, bat: 255, connected: false, pk: 0, hz: 0, lastT: 0, still: 0 };
+const cal = (() => { try { return JSON.parse(localStorage.getItem('tvr_cal')) || {}; } catch (e) { return {}; } })();
+const M = new THREE.Quaternion(); if (cal.M) M.fromArray(cal.M);
+const racketYaw = new THREE.Quaternion(); if (cal.yaw != null) racketYaw.setFromAxisAngle(Y, cal.yaw);
+let yawAngle = cal.yaw || 0;
+function setRacketYaw(a) { yawAngle = a; racketYaw.setFromAxisAngle(Y, a); cal.yaw = a; localStorage.setItem('tvr_cal', JSON.stringify(cal)); }
+
+function onPacket(dv) {
+  if (dv.byteLength < 18) return;
+  const w = dv.getInt16(0, true) / 16384, x = dv.getInt16(2, true) / 16384, y = dv.getInt16(4, true) / 16384, z = dv.getInt16(6, true) / 16384;
+  sens.q.set(x, y, z, w).normalize();
+  sens.gyro.set(dv.getInt16(8, true), dv.getInt16(10, true), dv.getInt16(12, true)).multiplyScalar(0.1 * DEG);
+  sens.acc = dv.getUint8(14) / 10;
+  const b = dv.getUint8(15);
+  if (sens.btn >= 0 && b !== sens.btn) onBoardButton();
+  sens.btn = b; sens.bat = dv.getUint8(17); sens.pk++; sens.lastT = performance.now();
+}
+function onBoardButton() { recenterAll(); }
+
+// pose da raquete no mundo: R = yaw * C * S * M
+const R = new THREE.Quaternion(), Rprev = new THREE.Quaternion(), omega = new THREE.Vector3();
+function sensorPose(outR, outW) {
+  tmpQ.copy(racketYaw).multiply(Cq).multiply(sens.q);      // sensor -> mundo
+  outW.copy(sens.gyro).applyQuaternion(tmpQ);              // velocidade angular no mundo (rad/s)
+  outR.copy(tmpQ).multiply(M);
+}
+function longAxisNoYaw(q) { return new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion().copy(Cq).multiply(q).multiply(M)); }
+function recenterRacket() {
+  if (!sens.connected) return false;
+  const v = longAxisNoYaw(sens.q);
+  if (Math.hypot(v.x, v.z) < 0.35) return false;           // raquete muito em pé
+  setRacketYaw(yawTo(v)); return true;
+}
+function recenterAll() { recenterHead(); const ok = recenterRacket(); sfx.ok(); showMsg('Recentrado', '#22d3ee', ok || !sens.connected ? '' : 'aponte a raquete para a frente', 1.4); }
+
+// calibração em 2 passos
+function waitStill(ms, timeout = 20000) {
+  return new Promise((res, rej) => {
+    let t0 = performance.now(), since = 0;
+    const iv = setInterval(() => {
+      const now = performance.now();
+      if (!sens.connected) { clearInterval(iv); rej(new Error('raquete desconectada')); return; }
+      if (sens.gyro.length() < 0.25 && now - sens.lastT < 300) { if (!since) since = now; if (now - since > ms) { clearInterval(iv); res(sens.q.clone()); } }
+      else since = 0;
+      if (now - t0 > timeout) { clearInterval(iv); rej(new Error('a raquete não ficou parada')); }
+    }, 40);
+  });
+}
+async function calibrate() {
+  const msg = $('calmsg'); ensureAudio();
+  try {
+    msg.textContent = 'Passo 1 de 2: aponte a raquete para cima, com o cabo embaixo, e segure parada.';
+    say('Passo um. Aponte a raquete para cima, com o cabo embaixo, e segure parada.');
+    await new Promise((r) => setTimeout(r, 1800));
+    const S1 = await waitStill(1200); sfx.ok();
+    const up = new THREE.Vector3(0, 0, 1);
+    const a = up.clone().applyQuaternion(S1.clone().invert()).normalize();     // eixo do cabo no sensor
+    msg.textContent = 'Passo 2 de 2: aponte a raquete para a frente, na horizontal, com as cordas em pé (como na hora de bater), e olhe para a frente.';
+    say('Passo dois. Aponte a raquete para a frente, deitada, com as cordas em pé, e segure parada.');
+    await new Promise((r) => setTimeout(r, 2200));
+    const S2 = await waitStill(1200);
+    const wv = up.clone().applyQuaternion(S2.clone().invert());
+    wv.addScaledVector(a, -wv.dot(a));
+    if (wv.length() < 0.5) throw new Error('no passo 2 a raquete precisa estar deitada, apontando para a frente');
+    wv.normalize(); const n = new THREE.Vector3().crossVectors(wv, a).normalize();
+    M.setFromRotationMatrix(new THREE.Matrix4().makeBasis(wv, a, n));
+    cal.M = M.toArray(); cal.a = a.toArray();
+    const v = longAxisNoYaw(S2); setRacketYaw(yawTo(v)); recenterHead();
+    sfx.inn(); say('Pronto. Raquete calibrada.');
+    msg.textContent = 'Pronto, raquete calibrada. Se ela sair do lugar no óculos, toque na tela ou aperte o botão da placa com a raquete apontando para a frente.';
+  } catch (e) { sfx.out(); msg.textContent = 'Não deu certo: ' + e.message + '. Tente de novo.'; say('Não deu certo. Tente de novo.'); }
+}
+
+// ---------------------------------------------------------------- Bluetooth
+let device = null, chr = null, demo = false;
+const setBt = (t, cls = '') => { $('btTxt').innerHTML = t; $('btDot').className = 'dot ' + cls; };
+async function connectBT() {
+  ensureAudio();
+  if (!navigator.bluetooth) {
+    setBt('Este navegador não tem Bluetooth para páginas. No iPhone, abra este mesmo endereço no app <b>Bluefy</b>.'); return;
+  }
+  try {
+    device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }, { namePrefix: 'Raquete' }], optionalServices: [SVC] });
+    device.addEventListener('gattserverdisconnected', onDisconnect);
+    await connectGatt();
+  } catch (e) { setBt('Não conectou: ' + e.message); }
+}
+async function connectGatt() {
+  setBt('Conectando a <b>' + (device.name || 'raquete') + '</b>…');
+  const server = await device.gatt.connect();
+  const svc = await server.getPrimaryService(SVC);
+  chr = await svc.getCharacteristic(CHR);
+  chr.addEventListener('characteristicvaluechanged', (e) => onPacket(e.target.value));
+  await chr.startNotifications();
+  sens.connected = true; demo = false; sens.btn = -1;
+  $('btCal').disabled = false; $('btRecenter').disabled = false; sfx.ok();
+}
+function onDisconnect() {
+  sens.connected = false; setBt('A raquete desconectou. Tentando de novo…');
+  const retry = () => device && connectGatt().catch(() => setTimeout(retry, 3000));
+  setTimeout(retry, 1500);
+}
+setInterval(() => {
+  sens.hz = sens.pk; sens.pk = 0;
+  if (sens.connected) {
+    const bat = sens.bat <= 100 ? ` · bateria ${sens.bat}%` : '';
+    setBt(`Raquete <b>${device ? device.name : ''}</b> conectada · ${sens.hz} leituras/s${bat}${cal.M ? '' : ' · <b>falta calibrar</b>'}`, 'on');
+  } else if (demo) setBt('Modo demonstração: a raquete se mexe sozinha.', 'demo');
+  hudStatus = sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : 'conecte a raquete no menu');
+}, 1000);
+
+// ---------------------------------------------------------------- demonstração (raquete virtual automática)
+const demoS = { phase: 'ready', t0: 0, dur: 0.55, mirror: false };
+function swingPose(theta, pitch, mirror, out) {
+  const s = mirror ? -1 : 1;
+  const d = new THREE.Vector3(s * Math.sin(theta) * Math.cos(pitch), Math.sin(pitch), -Math.cos(theta) * Math.cos(pitch));
+  const n = new THREE.Vector3(-s * Math.cos(theta), 0.16, -Math.sin(theta)).normalize();   // face um pouco aberta
+  n.addScaledVector(d, -n.dot(d)).normalize();
+  const x = new THREE.Vector3().crossVectors(d, n);
+  out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, n));
+}
+const ease = (u) => u * u * (3 - 2 * u);
+function demoPose(now, out) {
+  const t = (now - demoS.t0) / 1000;
+  if (demoS.phase === 'ready') swingPose(15 * DEG, -12 * DEG, demoS.mirror, out);
+  else if (demoS.phase === 'back') { const u = Math.min(1, t / 0.45); swingPose((15 + 185 * ease(u)) * DEG, (-12 - 3 * u) * DEG, demoS.mirror, out); }
+  else if (demoS.phase === 'swing') {
+    const u = Math.min(1, t / demoS.dur);
+    swingPose((200 - 270 * ease(u)) * DEG, (-28 + 75 * u * u) * DEG, demoS.mirror, out);
+    if (u >= 1) { demoS.phase = 'finish'; demoS.t0 = now; }
+  } else { const u = Math.min(1, t / 0.6); swingPose((-70 + 85 * ease(u)) * DEG, (45 - 57 * ease(u)) * DEG, demoS.mirror, out); if (u >= 1) demoS.phase = 'ready'; }
+}
+const SWING_CONTACT = 0.437; // fração do golpe em que a raquete passa de lado (contato)
+
+// ---------------------------------------------------------------- bola
+const B = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), state: 'idle', bounces: 0, next: 0, hit: false, stroke: 'fh', alt: 0 };
+function nextStroke() {
+  if (cfg.side === 'alt') return (B.alt++ % 2) ? 'bh' : 'fh';
+  if (cfg.side === 'rnd') return Math.random() < 0.5 ? 'fh' : 'bh';
+  return cfg.side;
+}
+function contactPoint(stroke) {
+  const sideSign = (stroke === 'fh' ? 1 : -1) * player.side;   // lado do corpo em que a bola passa
+  return new THREE.Vector3(player.shoulder.x + sideSign * 1.0, player.shoulder.y - 0.27, PZ - 0.15);
+}
+function launch(now) {
+  B.stroke = nextStroke(); demoS.mirror = (B.stroke === 'bh') !== (player.side < 0);
+  const start = new THREE.Vector3(machine.position.x, 0.62, machine.position.z + 0.5);
+  const C = contactPoint(B.stroke); C.x += (Math.random() - 0.5) * 0.25;
+  const total = Math.hypot(C.x - start.x, C.z - start.z);
+  let vh = cfg.speed / 3.6, best = null;
+  for (let tries = 0; tries < 30; tries++, vh *= 0.95) {   // bola muito rápida não sobe até a altura do golpe: diminui um pouco
+    best = null;
+    for (let f = 0.5; f <= 0.96; f += 0.01) {            // procura o ponto do quique que deixa a bola na altura certa
+      const d1 = total * f, d2 = total - d1, T1 = d1 / vh, vy0 = (-start.y + 0.5 * G * T1 * T1) / T1;
+      const vyb = -0.72 * (vy0 - G * T1), T2 = d2 / (vh * 0.85), yC = vyb * T2 - 0.5 * G * T2 * T2;
+      const err = Math.abs(yC - C.y); if (!best || err < best.err) best = { err, f, vy0 };
+    }
+    if (best.err < 0.1) break;
+  }
+  const dir = new THREE.Vector3(C.x - start.x, 0, C.z - start.z).normalize();
+  B.pos.copy(start); B.vel.set(dir.x * vh, best.vy0, dir.z * vh);
+  B.state = 'in'; B.bounces = 0; B.hit = false; stats.balls++;
+  ball.visible = shadow.visible = true; marker.visible = false; sfx.launch(); drawBoard();
+  if (demo) { demoS.phase = 'back'; demoS.t0 = now; }
+}
+function result(kind, extra = '') {
+  B.state = 'done'; B.next = performance.now() + 1100;
+  if (kind === 'in') { stats.inn++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); sfx.inn(); showMsg('DENTRO!', '#10b981', extra); }
+  else if (kind === 'net') { stats.net++; stats.streak = 0; sfx.net(); showMsg('REDE', '#ef4444', extra); }
+  else if (kind === 'out') { stats.out++; stats.streak = 0; sfx.out(); showMsg('FORA', '#f97316', extra); }
+  else { stats.miss++; stats.streak = 0; showMsg('PASSOU', '#94a3b8', 'a bola passou da raquete', 1.6); }
+  drawBoard();
+}
+const headNow = new THREE.Vector3(), headPrev = new THREE.Vector3(), nNow = new THREE.Vector3(), nPrev = new THREE.Vector3();
+const vHead = new THREE.Vector3(), tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+let swingPeak = 0, swingPeakT = 0;
+function stepBall(dt, frac) {
+  const p = B.pos, v = B.vel, prevZ = p.z;
+  if (B.state === 'out') v.addScaledVector(v, -DRAG * v.length() * dt);   // resistência do ar na volta
+  v.y -= G * dt; p.addScaledVector(v, dt);
+  // rede
+  if (prevZ > 0 && p.z <= 0 && Math.abs(p.x) < 6.4 && p.y < netH(p.x) + BALL_R) {
+    p.z = 0.05; v.z = Math.abs(v.z) * 0.15; v.x *= 0.3; v.y = Math.min(v.y, 0);
+    if (B.state === 'out') result('net'); return;
+  }
+  // chão
+  if (p.y < BALL_R && v.y < 0) {
+    p.y = BALL_R; v.y = -v.y * 0.72; v.x *= 0.85; v.z *= 0.85; B.bounces++; if (v.y > 0.6) sfx.bounce();
+    if (B.state === 'out' && B.bounces === 1) {
+      const inside = Math.abs(p.x) <= 4.115 + BALL_R && p.z <= 0 && p.z >= -11.885 - BALL_R;
+      marker.position.set(p.x, 0.006, p.z); marker.material.color.set(inside ? 0x10b981 : 0xf97316); marker.visible = true;
+      const where = inside ? (p.z < -6.4 ? 'no fundo' : 'curta') : (p.z > 0 ? 'não passou da rede' : (Math.abs(p.x) > 4.115 ? 'na lateral' : 'no fundo'));
+      result(inside ? 'in' : 'out', where);
+    }
+  }
+  // raquete
+  if (B.state === 'in' && !B.hit && racket.visible && v.z > 0) {
+    const hc = tmpV.lerpVectors(headPrev, headNow, frac);
+    if (p.distanceTo(hc) < +cfg.assist) hitBall(hc, frac);
+  }
+  if (B.state === 'in' && (p.z > PZ + 4 || B.bounces >= 2 && p.z > PZ)) result('miss');
+}
+function hitBall(hc, frac) {
+  B.hit = true; stats.hits++;
+  const n = tmpV2.lerpVectors(nPrev, nNow, frac).normalize();
+  if (n.z > 0) n.negate();                                      // face virada para o lado do adversário
+  const vrel = B.vel.clone().sub(vHead), vn = vrel.dot(n);    // vn < 0: bola entrando nas cordas
+  const vt = vrel.clone().addScaledVector(n, -vn);
+  const e = 0.42;                                               // coeficiente aparente raquete-bola (a raquete recua no impacto)
+  const out = vHead.clone().addScaledVector(n, Math.abs(vn) * e).addScaledVector(vt, 0.4);
+  // ajuda: puxa a direção para um bom alvo, conforme o nível
+  const help = +cfg.assist >= 0.45 ? 0.7 : +cfg.assist >= 0.3 ? 0.4 : 0;
+  let speed = Math.min(out.length(), 45);
+  if (out.z > -2) { out.set(0, 3, -8); speed = Math.max(speed, 10); }
+  if (help > 0) {
+    const target = new THREE.Vector3(-B.pos.x * 0.25, 0, -8.5);
+    const ideal = ballisticDir(B.pos, target, Math.max(12, Math.min(speed, 32)));
+    out.normalize().lerp(ideal, help).normalize(); speed = speed * (1 - help) + ideal.userSpeed * help;
+    for (let i = 0; i < 20 && !clearsNet(B.pos, out, speed); i++) {   // nos níveis com ajuda, a bola sempre passa a rede
+      const hl = Math.hypot(out.x, out.z), a = Math.atan2(out.y, hl) + DEG;
+      out.set(out.x / hl * Math.cos(a), Math.sin(a), out.z / hl * Math.cos(a));
+    }
+  }
+  B.vel.copy(out.normalize().multiplyScalar(speed)); B.state = 'out'; B.bounces = 0;
+  const kmh = Math.round(swingPeak * 3.6); stats.last = kmh; stats.best = Math.max(stats.best, kmh);
+  sfx.hit(); showMsg(`${kmh} km/h`, '#22d3ee', 'velocidade da raquete', 1.2); drawBoard();
+}
+// direção de saída para chegar no alvo com velocidade s: testa vários ângulos com gravidade e ar, passando a rede com folga
+const DRAG = 0.014;
+function clearsNet(from, dir, s) {
+  const p = from.clone(), v = dir.clone().normalize().multiplyScalar(s), dt = 1 / 120;
+  for (let i = 0; i < 480 && p.y > BALL_R; i++) {
+    const pz = p.z; v.addScaledVector(v, -DRAG * v.length() * dt); v.y -= G * dt; p.addScaledVector(v, dt);
+    if (pz > 0 && p.z <= 0) return p.y > netH(p.x) + BALL_R + 0.08;
+  }
+  return false;
+}
+function ballisticDir(from, to, s) {
+  const h = new THREE.Vector3(to.x - from.x, 0, to.z - from.z).normalize();
+  let best = null;
+  for (let ang = -3 * DEG; ang <= 30 * DEG; ang += 0.5 * DEG) {
+    const p = from.clone(), v = new THREE.Vector3(h.x * Math.cos(ang), Math.sin(ang), h.z * Math.cos(ang)).multiplyScalar(s);
+    let ok = true; const dt = 1 / 120;
+    for (let i = 0; i < 480 && p.y > BALL_R; i++) {
+      const pz = p.z; v.addScaledVector(v, -DRAG * v.length() * dt); v.y -= G * dt; p.addScaledVector(v, dt);
+      if (pz > 0 && p.z <= 0 && p.y < netH(p.x) + BALL_R + 0.12) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const err = Math.abs(p.z - to.z) + 0.5 * Math.abs(p.x - to.x);
+    if (!best || err < best.err) best = { err, ang };
+  }
+  const ang = best ? best.ang : 12 * DEG;
+  const v = new THREE.Vector3(h.x * Math.cos(ang), Math.sin(ang), h.z * Math.cos(ang)); v.userSpeed = s; return v;
+}
+
+// ---------------------------------------------------------------- laço principal
+let vr = false, lastT = performance.now(), stillT = 0, lastHud = 0;
+const hand = new THREE.Vector3(), butt = new THREE.Vector3(), dLong = new THREE.Vector3();
+function updateRacket(now, dt) {
+  const active = sens.connected || demo;
+  racket.visible = active;
+  if (!active) return;
+  headPrev.copy(headNow); nPrev.copy(nNow); Rprev.copy(R);
+  if (sens.connected) {
+    sensorPose(R, omega);
+    // recentrar sozinho: raquete parada apontando mais ou menos para a frente
+    if (cfg.auto === '1' && cal.M) {
+      if (sens.gyro.length() < 0.2) stillT += dt; else stillT = 0;
+      const v = longAxisNoYaw(sens.q), hl = Math.hypot(v.x, v.z);
+      if (stillT > 1.2 && hl > 0.8 && B.state !== 'in') {
+        const target = yawTo(v); let diff = Math.atan2(Math.sin(target - yawAngle), Math.cos(target - yawAngle));
+        if (Math.abs(diff) < 30 * DEG && Math.abs(diff) > 0.5 * DEG) setRacketYaw(yawAngle + diff * Math.min(1, dt * 0.8));
+      }
+    }
+  } else {
+    // demo: começa o golpe na hora certa
+    if (demoS.phase === 'back' && B.state === 'in' && (now - demoS.t0) > 450) {
+      const eta = (PZ - 0.15 - B.pos.z) / Math.max(1, B.vel.z);
+      if (eta < demoS.dur * SWING_CONTACT + 0.01) { demoS.phase = 'swing'; demoS.t0 = now; }
+    }
+    demoPose(now, R);
+    if (dt > 0) { tmpQ.copy(R).multiply(Rprev.clone().invert()); if (tmpQ.w < 0) { tmpQ.x *= -1; tmpQ.y *= -1; tmpQ.z *= -1; tmpQ.w *= -1; }
+      const ang = 2 * Math.acos(Math.min(1, tmpQ.w)), s = Math.sqrt(1 - tmpQ.w * tmpQ.w);
+      omega.set(tmpQ.x, tmpQ.y, tmpQ.z).multiplyScalar(s > 1e-6 ? ang / s / dt : 0); }
+  }
+  // modelo do braço: mão em volta do ombro, seguindo a direção da raquete
+  dLong.set(0, 1, 0).applyQuaternion(R);
+  hand.set(dLong.x, dLong.y - 0.35, dLong.z).normalize().multiplyScalar(0.58).add(player.shoulder);
+  butt.copy(hand).addScaledVector(dLong, -0.06);
+  racket.position.copy(butt); racket.quaternion.copy(R);
+  headNow.copy(butt).addScaledVector(dLong, HEAD_Y);
+  nNow.set(0, 0, 1).applyQuaternion(R);
+  vHead.crossVectors(omega, tmpV.subVectors(headNow, player.shoulder));
+  const sp = vHead.length();
+  if (sp > swingPeak || now - swingPeakT > 500) { swingPeak = sp; swingPeakT = now; }
+  // rastro
+  trailPts.push(headNow.clone()); if (trailPts.length > TRAIL) trailPts.shift();
+  const arr = trailGeo.attributes.position.array;
+  for (let i = 0; i < TRAIL; i++) { const p = trailPts[Math.min(i, trailPts.length - 1)]; arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z; }
+  trailGeo.attributes.position.needsUpdate = true; trail.visible = sp > 5;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  updateRacket(now, dt);
+  if (vr || demo) {
+    if (B.state === 'idle' || (B.state === 'done' && now > B.next)) { B.state = 'wait'; B.next = now + cfg.interval * 1000 - 1100; ball.visible = false; shadow.visible = false; }
+    if (B.state === 'wait' && now > B.next) launch(now);
+  }
+  if (B.state === 'in' || B.state === 'out' || B.state === 'done') {
+    const N = 10; for (let i = 1; i <= N; i++) stepBall(dt / N, i / N);
+    ball.position.copy(B.pos); shadow.position.set(B.pos.x, 0.003, B.pos.z);
+  }
+  // câmera (com modelo de pescoço)
+  readHead(headQ); camera.quaternion.copy(headYaw).multiply(headQ);
+  const neck = new THREE.Vector3(0, 0.07, -0.08);
+  camera.position.copy(player.eye).sub(neck).add(neck.clone().applyQuaternion(camera.quaternion));
+  // painel na frente
+  hud.position.copy(camera.position).add(new THREE.Vector3(0, -0.32, -1.6).applyQuaternion(camera.quaternion));
+  hud.quaternion.copy(camera.quaternion);
+  if (now - lastHud > 250 || now < hudMsg.until + 50) { drawHud(); lastHud = now; }
+  if (marker.visible) marker.material.opacity = Math.max(0, marker.material.opacity - dt * 0.25); else marker.material.opacity = 1;
+  render();
+}
+let lastW = 0, lastH = 0;
+function render() {
+  const W = window.innerWidth, H = window.innerHeight;
+  if (W !== lastW || H !== lastH) { renderer.setSize(W, H, false); lastW = W; lastH = H; }
+  if (!vr) {
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+    camera.aspect = W / H; camera.updateProjectionMatrix(); renderer.render(scene, camera); return;
+  }
+  renderer.setScissorTest(true);
+  const half = W / 2, lensPx = cfg.ipd * PX_PER_MM, off = W / 4 - lensPx / 2, ndc = off / (half / 2);
+  const eyeSep = 0.064;
+  for (const side of [-1, 1]) {
+    eyeCam.fov = cfg.fov; eyeCam.aspect = half / H; eyeCam.updateProjectionMatrix();
+    eyeCam.projectionMatrix.elements[8] += side < 0 ? -ndc : ndc;
+    eyeCam.projectionMatrixInverse.copy(eyeCam.projectionMatrix).invert();
+    eyeCam.quaternion.copy(camera.quaternion);
+    eyeCam.position.copy(camera.position).add(new THREE.Vector3(side * eyeSep / 2, 0, 0).applyQuaternion(camera.quaternion));
+    eyeCam.updateMatrixWorld();
+    const x = side < 0 ? 0 : half;
+    renderer.setViewport(x, 0, half, H); renderer.setScissor(x, 0, half, H); renderer.render(scene, eyeCam);
+  }
+}
+requestAnimationFrame(frame);
+
+// ---------------------------------------------------------------- entrar / sair do óculos
+let wakeLock = null;
+async function enterVR() {
+  ensureAudio();
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
+  vr = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
+  if (!sens.connected && !demo) showMsg('Sem raquete', '#fde68a', 'conecte no menu ou use a demonstração', 3);
+  setTimeout(() => { recenterHead(); if (!gotOri) showMsg('Visão fixa', '#fde68a', 'o celular não liberou o sensor de movimento', 3); }, 700);
+  checkRot();
+}
+function exitVR() {
+  vr = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('rot').style.display = 'none';
+  try { wakeLock?.release(); } catch (e) {} wakeLock = null;
+  try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
+}
+function checkRot() { $('rot').style.display = vr && window.innerHeight > window.innerWidth ? 'flex' : 'none'; }
+window.addEventListener('resize', checkRot);
+let pressT = 0, pressTimer = null;
+canvas.addEventListener('pointerdown', () => { if (!vr) return; pressT = performance.now(); pressTimer = setTimeout(() => { pressTimer = null; exitVR(); }, 900); });
+canvas.addEventListener('pointerup', () => { if (!vr || !pressTimer) return; clearTimeout(pressTimer); pressTimer = null; recenterAll(); });
+
+$('btConnect').onclick = connectBT;
+$('btDemo').onclick = () => { ensureAudio(); demo = !demo; if (demo) { sens.connected = false; demoS.phase = 'ready'; } $('btDemo').textContent = demo ? 'Parar demonstração' : 'Modo demonstração (sem placa)'; };
+$('btCal').onclick = calibrate;
+$('btRecenter').onclick = () => { const ok = recenterRacket(); recenterHead(); $('calmsg').textContent = ok ? 'Recentrado.' : 'Aponte a raquete para a frente, deitada, e tente de novo.'; };
+$('btEnter').onclick = enterVR;
+$('exitbtn').onclick = exitVR;
+
+// para testes
+window.__tvr = { onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
