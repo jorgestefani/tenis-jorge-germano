@@ -1,9 +1,9 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=21';
-import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=21';
-const APP_V = 21;   // versão: aparece no menu e no quadrinho da raquete
+import { createHeadCam, HFOV } from './headcam.js?v=22';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=22';
+const APP_V = 22;   // versão: aparece no menu e no quadrinho da raquete
 // o Safari pode guardar a página velha: se houver versão nova no site, recarrega sozinho com o número no endereço
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   if (j && +j.v > APP_V && !location.search.includes('v=' + j.v)) location.replace(location.pathname + '?v=' + j.v);
@@ -19,7 +19,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -432,21 +432,29 @@ function rcDetect() {
   if (rc.step) { colorTick(px, now); return; }
   if (cfg.rcH == null) { rcDraw(px, null); rcSay('Raquete: cor não gravada. Diga "cor" ou toque em Cor da raquete'); return; }
   const r = findColor(px, rc.cam.W, rc.cam.H, { h: +cfg.rcH, s: +cfg.rcS, v: +cfg.rcV, c: cfg.rcC == null ? null : +cfg.rcC });
-  rc.found = !!r.ok; rc.last = r;
-  rcDraw(px, r);
-  const pct = Math.round(r.n / (rc.cam.W * rc.cam.H) * 1000) / 10;
   // o rosto pode sumir atrás da raquete: usa o último que viu (até 3 s)
   const m = face.raw && face.raw.ok ? face.raw : (face.good && now - face.goodT < 3000 ? face.good : null);
-  if (now - (rc.diagT || 0) > 500) { rc.diagT = now; autoColor(px, rc.cam.W, rc.cam.H); rcDiag(r); }
-  if (!r.ok) { rcSay(r.weak > 30 ? 'Raquete: vejo a cor, mas fraca. Acenda mais luz' : 'Raquete: não achada'); return; }
-  if (!m) { rcSay('Raquete achada (' + pct + '%), mas não vejo seu rosto'); return; }
-  rcSay('Raquete achada (' + pct + '% da imagem)');
   // a câmera da cabeça pode estar girando a imagem: põe o ponto na mesma posição da imagem girada
   const rot = face.cam.rot || 0;
   let u = r.nx, w2 = r.ny, vw = v.videoWidth, vh = v.videoHeight;
   if (rot === 90) { [u, w2] = [1 - r.ny, r.nx]; [vw, vh] = [vh, vw]; }
   else if (rot === -90) { [u, w2] = [r.ny, 1 - r.nx]; [vw, vh] = [vh, vw]; }
   const fpx = Math.max(vw, vh) / 2 / Math.tan(HFOV / 2);
+  // não conta como raquete: um pedacinho pequeno, ou um pedaço não muito grande no rosto, pescoço ou gola da camisa
+  if (r.ok && r.n < rcMinN()) { r.ok = false; r.small = true; }
+  if (r.ok && m && r.n < rcMinN() * 2.5) {
+    const hp = 0.15 * fpx / m.c;   // largura da cabeça na imagem, em pixels do vídeo
+    const dx = Math.abs(u - m.nx) * vw / hp, dy = (w2 - m.ny) * vh / hp;
+    if (dx < 1.5 && dy > -1 && dy < 2.5) { r.ok = false; r.body = true; }
+  }
+  rc.found = !!r.ok; rc.last = r;
+  rcSeen(now, r.ok);
+  rcDraw(px, r);
+  const pct = Math.round(r.n / (rc.cam.W * rc.cam.H) * 1000) / 10;
+  if (now - (rc.diagT || 0) > 500) { rc.diagT = now; autoColor(px, rc.cam.W, rc.cam.H); rcDiag(r); }
+  if (!r.ok) { rcSay(r.body ? 'Raquete: não achada (ignorei um pedaço perto do rosto)' : r.weak > 30 ? 'Raquete: vejo a cor, mas fraca. Acenda mais luz' : 'Raquete: não achada'); return; }
+  if (!m) { rcSay('Raquete achada (' + pct + '%), mas não vejo seu rosto'); return; }
+  rcSay('Raquete achada (' + pct + '%)');
   const c = Math.max(0.4, m.c - 0.15 / face.k);   // a raquete fica mais ou menos na distância do corpo
   let a = (u - 0.5) * vw * c / fpx; const b = -(w2 - 0.5) * vh * c / fpx;
   if (cfg.faceFlip === '1') a = -a;
@@ -468,7 +476,21 @@ function rcDiag(r) {
 }
 // quadrinho no canto: o que a câmera vê, com a cor da raquete pintada de amarelo
 let rcImg = null;
-function rcBox(show) { const b = $('rcBox'); if (b) { const d = show ? 'block' : 'none'; if (b.style.display !== d) b.style.display = d; } }
+function rcMinN() { return Math.max(32, Math.round((rc.cam ? rc.cam.W * rc.cam.H : 12288) * 0.0026)); }
+function rcBox(show) { const b = $('rcBox'); if (b) { const d = show && cfg.rcHide !== '1' ? 'block' : 'none'; if (b.style.display !== d) b.style.display = d; } }
+// quadrinho pequeno: a imagem só aparece quando a raquete some por um tempo, ou quando ele toca no quadro
+function rcSeen(now, ok) {
+  if (ok) { if (!rc.okT) rc.okT = now; rc.missT = 0; } else { if (!rc.missT) rc.missT = now; rc.okT = 0; }
+  const b = $('rcBox'); if (!b) return;
+  const pic = b.classList.contains('full') || (rc.missT && now - rc.missT > 1500) || !(rc.okT && now - rc.okT > 2000) && b.classList.contains('pic');
+  b.classList.toggle('pic', !!pic);
+}
+function rcToggle(mode) {
+  const b = $('rcBox'); if (!b) return;
+  if (mode === 'hide') { cfg.rcHide = '1'; saveCfg(); say('quadro escondido. Para ver de novo, diga mostra quadro'); }
+  else if (mode === 'show') { cfg.rcHide = '0'; saveCfg(); b.classList.add('full'); say('quadro com os números'); }
+  else b.classList.toggle('full');
+}
 function rcSay(t) { const e = $('rcTxt'); if (e && e.textContent !== t) e.textContent = t; }
 function rcDraw(px, r) {
   const cv = $('rcCv'); if (!cv || !cv.getContext) return;
@@ -728,7 +750,7 @@ setInterval(() => {
   const trackMsg = NATIVE && nat.track && nat.track !== 'normal' ? 'a câmera não está vendo bem o lugar'
     : trip.connected && performance.now() - trip.okT > 1000 ? (trip.src === 'face' ? 'a câmera da frente não está vendo você' : 'a câmera do tripé não está vendo a bola') : '';
   calMsg();
-  hudStatus = trackMsg || (sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : 'conecte a raquete no menu'));
+  hudStatus = trackMsg || (sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : (rcOn() ? (rc.found ? '' : 'raquete pela câmera: não achada') : 'conecte a raquete no menu')));
 }, 1000);
 
 // ---------------------------------------------------------------- demonstração (raquete virtual automática)
@@ -1135,6 +1157,9 @@ const TVVOICE = [
   [/menor|diminui|pequen|reduz/, () => adj('tvZoom', -1, 0.4, 3, 'Tamanho', '', 1 / 1.2)],
   [/mais alto|mais alta|sobe|subir|alto|alta|cima/, () => adj('tvLift', 0.1, -1.5, 1.5, 'Altura', ' metro')],
   [/mais baixo|mais baixa|desce|descer|baixo|baixa/, () => adj('tvLift', -0.1, -1.5, 1.5, 'Altura', ' metro')],
+  [/(?:esconde|tira|fecha|some)(?: o)? quadro/, () => rcToggle('hide')],
+  [/(?:mostra|abre|volta)(?: o)? quadro|numeros/, () => rcToggle('show')],
+  [/grava|registra|regista/, () => { if (cfg.rcH != null && cfg.racketCam === '1') { sfx.ok(); showMsg('Cor já gravada', '#10b981', 'é só jogar. Para gravar de novo, diga cor', 3); say('A cor da raquete já está gravada. É só jogar. Para gravar de novo, diga cor.'); } else colorStart(); }],
   [/esta opcao|essa opcao|pronto|confirma|salva|guarda|comeca|comecar/, () => { if (tvCal) endCal(); else { saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Guardado', '#10b981', 'ajuste salvo', 2); say('ajuste guardado'); } }],
   [/camera/, () => guideStart()],
   [/\b(?:cor|pano|fita)\b/, () => colorStart()],
@@ -1163,7 +1188,7 @@ function voiceCmd(text) {
   const t = norm(text);
   if (rc.step) {   // gravando a cor da raquete: gravar, pular e menu
     if (/\b(?:pula|pular|cancela)/.test(t)) { colorEnd(false); return true; }
-    if (/\b(?:pronto|grava|ajusta|ok|esta opcao|essa opcao|confirma|salva)/.test(t)) { colorNow(); return true; }
+    if (/\b(?:pronto|grava|registra|regista|ajusta|ok|esta opcao|essa opcao|confirma|salva)/.test(t)) { colorNow(); return true; }
     if (/\b(?:menu|sair)/.test(t)) { exitAny(); return true; }
     return false;
   }
@@ -1286,6 +1311,7 @@ $('btDemoVR').onclick = () => {
 };
 $('exitbtn').onclick = exitAny;
 $('btTV').onclick = enterTV;
+$('rcBox').addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); rcToggle(); });
 $('btFace').onclick = () => { if (face.cam && face.cam.running) { stopFace(); $('btFace').textContent = 'Testar a câmera da frente'; } else { startFace(); $('btFace').textContent = 'Desligar a câmera da frente'; } };
 $('tvRecenter').onclick = (e) => { e.stopPropagation(); recenterAll(); };
 $('tvMenu').onclick = (e) => { e.stopPropagation(); exitAny(); };
@@ -1300,4 +1326,4 @@ $('btDemoTV').onclick = () => {
 };
 
 // para testes
-window.__tvr = { rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { get hudStatus() { return hudStatus; }, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
