@@ -60,7 +60,22 @@ Se a imagem ficar dupla, mude "Distância entre as lentes" em Ajustes até as du
 - Não consegui ver a aparência da página aqui. A física, a calibração e o modo óculos foram testados por simulação.
 - O Bluefy diz que tem Bluetooth na página, mas não confirmei se ele passa o movimento da cabeça. Se a quadra não acompanhar a cabeça, me avise.
 
-## App do iPhone (a quadra acompanha o seu passo)
+## Câmera no tripé (a quadra fica parada quando você anda)
+1. Prenda uma bola de tênis amarela no alto do óculos.
+2. Num iPhone antigo (ex.: iPhone 6s), abra no Safari:
+   https://jorgestefani.github.io/tenis-jorge-germano/vr/camera.html
+   e toque em **Ligar câmera**. Aparece um código de 4 números.
+3. Ponha esse iPhone num tripé, deitado, a 2 ou 3 m, na altura da cabeça, filmando você de frente.
+   Bloqueio automático em **Nunca**.
+4. No iPhone do óculos, no menu do treinador, em **Câmera no tripé**, digite o código e toque em
+   **Conectar à câmera**. Os dois no mesmo Wi-Fi.
+5. Dentro do óculos, toque na tela para recentrar: esse ponto vira o seu lugar na quadra.
+
+A página da câmera acha a bola pela cor e manda a posição para o óculos (direto pelo Wi-Fi; a
+internet só serve para os dois se acharem). Se a bola não for marcada, toque nela na imagem
+para o celular aprender a cor.
+
+## App do iPhone com câmera (deixado de lado)
 Na página, o iPhone só sabe para onde a cabeça vira. O app da pasta `app-ios`
 usa a câmera de trás para medir quanto você anda, e também conecta a raquete
 pelo Bluetooth sem precisar do Bluefy. Instalação pelo Xcode do Mac: veja

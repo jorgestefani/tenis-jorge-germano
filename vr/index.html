@@ -68,6 +68,16 @@ button:disabled{opacity:.45}
   </div>
 
   <div class="card">
+    <h2>Câmera no tripé (andar na quadra)</h2>
+    <p class="small">Com um iPhone antigo num tripé filmando você, a quadra fica parada quando você anda para os lados, para a frente e para trás, ou se abaixa. No iPhone do tripé abra <b>jorgestefani.github.io/tenis-jorge-germano/vr/camera.html</b> e digite aqui o código que aparece lá.</p>
+    <div class="row"><label>Código da câmera</label><input id="tripCode" inputmode="numeric" maxlength="4" placeholder="0000" style="width:90px;font-size:20px;text-align:center"></div>
+    <button id="btTrip" class="ghost">Conectar à câmera</button>
+    <div><span class="dot" id="tripDot"></span><span id="tripTxt">Câmera não conectada</span></div>
+    <div class="row"><label>Onde fica o tripé</label><select id="cfgTripod"><option value="front">Na minha frente</option><option value="right">Do meu lado direito</option><option value="left">Do meu lado esquerdo</option></select></div>
+    <div class="row"><label>Andar para a frente e para trás</label><select id="cfgDepth"><option value="1">Seguir</option><option value="0">Não seguir (só os lados e a altura)</option></select></div>
+  </div>
+
+  <div class="card">
     <h2>3. Jogar</h2>
     <button id="btEnter" class="ok">Entrar no óculos</button>
     <button id="btDemoVR" class="ghost">Demonstração no óculos (sem placa)</button>
@@ -94,7 +104,7 @@ button:disabled{opacity:.45}
   </div>
 
   <div class="card small">
-    No iPhone, o Safari não acessa Bluetooth. Para usar a placa, abra esta página no app gratuito <b>Bluefy – Web BLE Browser</b>. No Safari funciona o modo demonstração.<br><br>Para a quadra acompanhar o seu passo para os lados, use o app do iPhone, que mede o movimento pela câmera: <a href="app-ios/TreinadorVR-app.zip" style="color:#fbbf24">baixar o app</a> e <a href="https://github.com/jorgestefani/tenis-jorge-germano/blob/main/vr/app-ios/COMO-INSTALAR.md" style="color:#fbbf24">como instalar</a>.
+    No iPhone, o Safari não acessa Bluetooth. Para usar a placa, abra esta página no app gratuito <b>Bluefy – Web BLE Browser</b>. No Safari funciona o modo demonstração.
   </div>
 </div>
 
@@ -103,6 +113,7 @@ button:disabled{opacity:.45}
   window.addEventListener('error', function (e) { var m = 'Erro: ' + (e.message || e); var t = document.getElementById('btTxt'); if (t) t.textContent = m; var d = document.getElementById('err'); if (d) { d.textContent = m + ' (toque para fechar)'; d.style.display = 'block'; } });
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
-<script type="module" src="js/app.js?v=6"></script>
+<script src="js/peerjs.min.js"></script>
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

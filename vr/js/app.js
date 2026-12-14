@@ -12,7 +12,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -39,6 +39,8 @@ bindCfg('cfgRot', 'rot', (v) => v, false);
 bindCfg('cfgEye', 'eye', (v) => v + ' mm');
 bindCfg('cfgVoice', 'voice', (v) => v, false);
 bindCfg('cfgSpread', 'spread', (v) => v, false);
+bindCfg('cfgTripod', 'tripod', (v) => v, false);
+bindCfg('cfgDepth', 'depth', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 
 // ---------------------------------------------------------------- cena
@@ -307,6 +309,49 @@ function guessRot() {
   if (Math.abs(upx) < 0.5) return vrRot || 90;   // celular muito inclinado: mantém como está
   return upx > 0 ? 90 : -90;
 }
+// ---------------------------------------------------------------- câmera no tripé (iPhone antigo filmando a bola de tênis presa no óculos)
+const trip = { peer: null, conn: null, code: '', connected: false, ok: false, lastT: 0, okT: 0, raw: null, ref: null, sm: null };
+const setTrip = (t, cls = '') => { $('tripTxt').textContent = t; $('tripDot').className = 'dot ' + cls; };
+// posição vista pela câmera -> quadra (x = sua direita, y = para cima, z = para trás)
+function tripToCourt(a, b, c) {
+  if (cfg.tripod === 'right') return new THREE.Vector3(-c, b, -a);
+  if (cfg.tripod === 'left') return new THREE.Vector3(c, b, a);
+  return new THREE.Vector3(-a, b, c);
+}
+function onTripod(d) {
+  if (!d || d.t !== 'pos') return;
+  const now = performance.now(); trip.lastT = now;
+  if (!d.ok) { trip.ok = false; return; }
+  const p = tripToCourt(d.a, d.b, d.c);
+  if (!trip.sm) trip.sm = p.clone();
+  else {   // suaviza: lados e altura respondem rápido; frente e trás (medidos pelo tamanho da bola) mais devagar
+    const ax = 0.6, az = 0.18;
+    const kx = cfg.tripod === 'front' ? ax : az, kz = cfg.tripod === 'front' ? az : ax;
+    trip.sm.x += (p.x - trip.sm.x) * kx; trip.sm.y += (p.y - trip.sm.y) * ax; trip.sm.z += (p.z - trip.sm.z) * kz;
+  }
+  trip.raw = trip.sm.clone(); trip.ok = true; trip.okT = now;
+  if (!trip.ref) trip.ref = trip.raw.clone();
+}
+function connectTripod() {
+  const code = ($('tripCode').value || '').replace(/\D/g, '');
+  if (code.length !== 4) { setTrip('Digite os 4 números que aparecem no iPhone do tripé.', 'bad'); return; }
+  if (typeof Peer === 'undefined') { setTrip('Não carregou a parte de conexão. Recarregue a página.', 'bad'); return; }
+  localStorage.setItem('tvr_trip_code', code); trip.code = code;
+  try { trip.conn && trip.conn.close(); trip.peer && trip.peer.destroy(); } catch (e) {}
+  setTrip('Conectando à câmera ' + code + '…');
+  trip.peer = new Peer();
+  trip.peer.on('open', () => {
+    const c = trip.peer.connect('tenisjg-vr-' + code, { serialization: 'json', reliable: false });
+    trip.conn = c;
+    c.on('open', () => { trip.connected = true; trip.ref = null; trip.sm = null; setTrip('Câmera ' + code + ' conectada', 'on'); sfx.ok(); });
+    c.on('data', onTripod);
+    c.on('close', () => { trip.connected = false; setTrip('A câmera desconectou. Tentando de novo…', 'bad'); setTimeout(() => { if (!trip.connected && trip.code === code) connectTripod(); }, 3000); });
+  });
+  trip.peer.on('error', (e) => {
+    const t = e && e.type === 'peer-unavailable' ? 'Não achei a câmera ' + code + '. Confira o código e se a página da câmera está aberta.' : 'Erro na conexão com a câmera (' + (e && e.type ? e.type : 'erro') + ').';
+    trip.connected = false; setTrip(t, 'bad');
+  });
+}
 function readHead(out) {
   if (nat.q) { out.copy(nat.q); return; }
   if (!devOri) { out.setFromEuler(eul.set(-8 * DEG, 0, 0, 'YXZ')); return; }
@@ -319,6 +364,7 @@ function recenterHead() {
   readHead(headQ); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(headQ);
   headYaw.setFromAxisAngle(Y, yawTo(f));
   if (nat.q) nat.p0 = nat.p.clone();
+  if (trip.raw) trip.ref = trip.raw.clone();
 }
 
 // ---------------------------------------------------------------- sensor da raquete
@@ -432,7 +478,8 @@ setInterval(() => {
     const bat = sens.bat <= 100 ? ` · bateria ${sens.bat}%` : '';
     setBt(`Raquete <b>${device ? device.name : ''}</b> conectada · ${sens.hz} leituras/s${bat}${cal.M ? '' : ' · <b>falta calibrar</b>'}`, 'on');
   } else if (demo) setBt('Modo demonstração: a raquete se mexe sozinha.', 'demo');
-  const trackMsg = NATIVE && nat.track && nat.track !== 'normal' ? 'a câmera não está vendo bem o lugar' : '';
+  const trackMsg = NATIVE && nat.track && nat.track !== 'normal' ? 'a câmera não está vendo bem o lugar'
+    : trip.connected && performance.now() - trip.okT > 1000 ? 'a câmera do tripé não está vendo a bola' : '';
   hudStatus = trackMsg || (sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : 'conecte a raquete no menu'));
 }, 1000);
 
@@ -671,6 +718,13 @@ function frameBody(now, dt) {
   } else {
     const neck = new THREE.Vector3(0, 0.07, -0.08);
     camera.position.copy(player.eye).sub(neck).add(neck.clone().applyQuaternion(camera.quaternion));
+    if (trip.connected && trip.raw && trip.ref) {
+      // câmera do tripé: o corpo anda na quadra (se a bola some, fica onde estava)
+      bodyOff.subVectors(trip.raw, trip.ref);
+      if (cfg.depth === '0') bodyOff.z = 0;
+      camera.position.add(bodyOff);
+      player.shoulder.copy(player.shoulder0).add(bodyOff);
+    }
   }
   // painel na frente
   hud.position.copy(camera.position).add(new THREE.Vector3(0, -0.32, -1.6).applyQuaternion(camera.quaternion));
@@ -796,6 +850,8 @@ canvas.addEventListener('pointerdown', () => { if (!vr) return; pressT = perform
 canvas.addEventListener('pointerup', () => { if (!vr || !pressTimer) return; clearTimeout(pressTimer); pressTimer = null; recenterAll(); });
 
 $('btConnect').onclick = connectBT;
+$('btTrip').onclick = connectTripod;
+$('tripCode').value = localStorage.getItem('tvr_trip_code') || '';
 $('btDemo').onclick = () => { ensureAudio(); demo = !demo; if (demo) { sens.connected = false; demoS.phase = 'ready'; } $('btDemo').textContent = demo ? 'Parar demonstração' : 'Modo demonstração (sem placa)'; };
 $('btCal').onclick = calibrate;
 $('btRecenter').onclick = () => { const ok = recenterRacket(); recenterHead(); $('calmsg').textContent = ok ? 'Recentrado.' : 'Aponte a raquete para a frente, deitada, e tente de novo.'; };
@@ -807,4 +863,4 @@ $('btDemoVR').onclick = () => {
 $('exitbtn').onclick = exitVR;
 
 // para testes
-window.__tvr = { voiceCmd, F, camera, player, nat, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

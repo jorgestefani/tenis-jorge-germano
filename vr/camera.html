@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Câmera do tripé · Treinador VR</title>
+<style>
+  html,body{margin:0;background:#020617;color:#e2e8f0;font:16px -apple-system,system-ui,sans-serif}
+  .wrap{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+  h1{font-size:21px;margin:2px 0 6px}
+  .code{font-size:46px;font-weight:800;letter-spacing:6px;color:#fbbf24;margin:4px 0}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px;margin:10px 0}
+  button{font:600 17px -apple-system,system-ui;border:0;border-radius:12px;padding:13px 16px;background:#f59e0b;color:#111;width:100%}
+  button.sec{background:#1e293b;color:#e2e8f0;margin-top:8px}
+  #cv{width:100%;border-radius:12px;background:#000;display:block;touch-action:none}
+  .st{margin:4px 0;font-size:15px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#64748b;margin-right:6px}
+  .on{background:#10b981}.bad{background:#ef4444}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Câmera do tripé</h1>
+  <div class="card">
+    <div>Código para digitar no óculos:</div>
+    <div class="code" id="code">····</div>
+    <div class="st"><span class="dot" id="dNet"></span><span id="sNet">Preparando…</span></div>
+    <div class="st"><span class="dot" id="dBall"></span><span id="sBall">Câmera desligada</span></div>
+  </div>
+  <button id="start">Ligar câmera</button>
+  <div class="card" style="padding:8px">
+    <canvas id="cv" width="480" height="360"></canvas>
+    <small>Se a bola não ficar marcada com o círculo, toque nela na imagem para o celular aprender a cor.</small>
+    <button class="sec" id="resetColor">Voltar à cor da bola de tênis</button>
+  </div>
+  <div class="card">
+    <b>Como montar</b>
+    <ol>
+      <li>Prenda uma bola de tênis amarela no alto do óculos (fita ou elástico).</li>
+      <li>Ponha este iPhone no tripé, deitado, a 2 ou 3 metros de você, mais ou menos na altura da sua cabeça, filmando você de frente.</li>
+      <li>Em Ajustes &gt; Tela e Brilho &gt; Bloqueio Automático, escolha <b>Nunca</b>, para a tela não apagar.</li>
+      <li>Os dois iPhones no mesmo Wi-Fi. No óculos, no menu do treinador, digite o código acima em <b>Câmera no tripé</b>.</li>
+      <li>Lugar bem iluminado e sem outras coisas amarelo-limão atrás de você.</li>
+    </ol>
+    <small>Com o óculos você não enxerga o lugar: use um espaço livre e ande devagar no começo.</small>
+  </div>
+</div>
+<video id="vid" playsinline muted autoplay style="display:none"></video>
+<script src="js/tracker.js?v=1"></script>
+<script src="js/peerjs.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var W = 480, H = 360, HFOV = 62, BALL_M = 0.067;
+  var cv = $('cv'), g = cv.getContext('2d', { willReadFrequently: true }), vid = $('vid');
+  var target = JSON.parse(localStorage.getItem('tvr_cam_color') || 'null') || TVRTrack.DEFAULT_TARGET;
+  var match = TVRTrack.makeMatcher(target);
+  var roi = null, lost = 0, frames = 0, fps = 0, last = null, conns = [];
+
+  function setNet(t, cls) { $('sNet').textContent = t; $('dNet').className = 'dot ' + (cls || ''); }
+  function setBall(t, cls) { $('sBall').textContent = t; $('dBall').className = 'dot ' + (cls || ''); }
+
+  // ---------------- conexão com o óculos (PeerJS: o servidor só apresenta; os dados vão direto pelo Wi-Fi)
+  var code = localStorage.getItem('tvr_cam_code');
+  var peer = null;
+  function newCode() { code = String(1000 + Math.floor(Math.random() * 9000)); localStorage.setItem('tvr_cam_code', code); }
+  if (!code) newCode();
+  function startPeer() {
+    $('code').textContent = code;
+    peer = new Peer('tenisjg-vr-' + code);
+    peer.on('open', function () { setNet('Esperando o óculos conectar', ''); });
+    peer.on('connection', function (c) {
+      c.on('open', function () { conns.push(c); setNet('Óculos conectado', 'on'); });
+      c.on('close', function () { conns = conns.filter(function (x) { return x !== c; }); if (!conns.length) setNet('O óculos desconectou. Esperando…', 'bad'); });
+    });
+    peer.on('error', function (e) {
+      if (e && e.type === 'unavailable-id') { peer.destroy(); newCode(); setTimeout(startPeer, 300); return; }
+      setNet('Sem conexão com a internet (' + (e && e.type ? e.type : 'erro') + '). Tentando de novo…', 'bad');
+    });
+    peer.on('disconnected', function () { setTimeout(function () { try { peer.reconnect(); } catch (e) {} }, 2000); });
+  }
+  if (typeof Peer === 'undefined') setNet('Não carregou a parte de conexão. Recarregue a página.', 'bad'); else startPeer();
+
+  function send(msg) {
+    for (var i = 0; i < conns.length; i++) { try { if (conns[i].open) conns[i].send(msg); } catch (e) {} }
+  }
+
+  // ---------------- câmera
+  $('start').onclick = function () {
+    $('start').disabled = true; $('start').textContent = 'Ligando…';
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } } })
+      .then(function (s) { vid.srcObject = s; return vid.play(); })
+      .then(function () { $('start').style.display = 'none'; requestAnimationFrame(loop); })
+      .catch(function (e) { $('start').disabled = false; $('start').textContent = 'Ligar câmera'; setBall('A câmera não ligou: ' + (e && e.message ? e.message : e), 'bad'); });
+  };
+
+  function loop() {
+    requestAnimationFrame(loop);
+    if (vid.readyState < 2) return;
+    // encaixa a imagem da câmera em 480x360 sem esticar
+    var vw = vid.videoWidth, vh = vid.videoHeight, s = Math.max(W / vw, H / vh);
+    g.drawImage(vid, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s);
+    var px = g.getImageData(0, 0, W, H).data;
+    var det = TVRTrack.detect(px, W, H, match, roi);
+    if (!det && roi) det = TVRTrack.detect(px, W, H, match, null);
+    frames++;
+    if (det && det.d >= 4) {
+      roi = { x: det.x, y: det.y, r: Math.max(12, det.d * 1.8) }; lost = 0;
+      var p = TVRTrack.toMeters(det, W, H, HFOV, BALL_M);
+      send({ t: 'pos', ok: 1, a: +p.a.toFixed(4), b: +p.b.toFixed(4), c: +p.c.toFixed(4) });
+      last = det;
+      g.strokeStyle = '#22c55e'; g.lineWidth = 3; g.beginPath(); g.arc(det.x, det.y, det.d / 2 + 4, 0, Math.PI * 2); g.stroke();
+    } else {
+      roi = null; lost++;
+      if (lost === 1 || lost % 15 === 0) send({ t: 'pos', ok: 0 });
+    }
+  }
+  setInterval(function () {
+    fps = frames; frames = 0;
+    if (!vid.srcObject) return;
+    if (lost === 0 && last) setBall('Bola achada · ' + fps + ' quadros/s · ' + (TVRTrack.toMeters(last, W, H, HFOV, BALL_M).c).toFixed(1).replace('.', ',') + ' m', 'on');
+    else setBall('Procurando a bola amarela… (' + fps + ' quadros/s)', 'bad');
+  }, 1000);
+
+  // tocar na bola: aprende a cor
+  cv.addEventListener('pointerdown', function (e) {
+    var r = cv.getBoundingClientRect(), x = Math.round((e.clientX - r.left) / r.width * W), y = Math.round((e.clientY - r.top) / r.height * H);
+    var d = g.getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data, R = 0, G = 0, B = 0;
+    for (var i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; }
+    var hsv = TVRTrack.rgbToHsv(R / 25, G / 25, B / 25);
+    if (hsv.s < 0.25 || hsv.v < 0.2) { setBall('Essa cor é muito apagada para seguir. Toque bem no meio da bola.', 'bad'); return; }
+    target = hsv; match = TVRTrack.makeMatcher(target); roi = null;
+    localStorage.setItem('tvr_cam_color', JSON.stringify(target));
+  });
+  $('resetColor').onclick = function () { target = TVRTrack.DEFAULT_TARGET; match = TVRTrack.makeMatcher(target); roi = null; localStorage.removeItem('tvr_cam_color'); };
+})();
+</script>
+</body>
+</html>
