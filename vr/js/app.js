@@ -268,9 +268,13 @@ const sfx = {
   net: () => tone(110, 0.3, 'square', 0.08),
   ok: () => tone(660, 0.12, 'sine', 0.15),
 };
+// sayUntil: até quando o microfone deve ignorar o que ouve (para não obedecer à própria fala que sai da TV)
+let sayUntil = 0;
 function say(t) {
-  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  sayUntil = Math.max(sayUntil, performance.now() + 900 + t.length * 75);
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 1.05; u.onend = () => { sayUntil = Math.min(sayUntil, performance.now() + 600); }; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
+const speaking = () => performance.now() < sayUntil || (window.speechSynthesis && speechSynthesis.speaking);
 
 // ---------------------------------------------------------------- jogador e cabeça
 const player = { eye: new THREE.Vector3(), shoulder: new THREE.Vector3(), shoulder0: new THREE.Vector3(), side: 1 };
@@ -872,8 +876,10 @@ requestAnimationFrame(frame);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, voiceOn = false, paused = false, saved = null, pending = false;
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-function adj(key, delta, min, max, label, unit) {
-  cfg[key] = Math.round(Math.max(min, Math.min(max, +cfg[key] + delta)) * 100) / 100; pending = true; syncUI(); onCfg();
+function adj(key, delta, min, max, label, unit, mult) {
+  const old = +cfg[key];
+  cfg[key] = Math.round(Math.max(min, Math.min(max, mult ? old * mult : old + delta)) * 100) / 100; pending = true; syncUI(); onCfg();
+  if (cfg[key] === old) { showMsg('No limite', '#fde68a', `${label} já está no ${delta > 0 || mult > 1 ? 'máximo' : 'mínimo'}`, 2); say('no limite'); if (tvCal) setTimeout(calMsg, 2100); return; }
   const v = String(cfg[key]).replace('.', ',');
   showMsg(`${label}: ${v}${unit}`, '#22d3ee', 'diga "esta opção" para guardar', tvCal ? 2 : 2.5); say(`${label} ${v}`);
   if (tvCal) setTimeout(calMsg, 2100);
@@ -881,18 +887,19 @@ function adj(key, delta, min, max, label, unit) {
 // modo TV: ajuste antes de jogar (quadra mais perto ou longe, maior ou menor, mais alta ou mais baixa)
 let tvCal = false;
 function calMsg() { if (tvCal && performance.now() > hudMsg.until - 50) showMsg('Ajuste a quadra', '#22d3ee', '"mais perto", "maior", "mais alto"… e "esta opção"', 600); }
-function startCal() { if (!tv) return; tvCal = true; paused = true; $('tvcal').style.display = 'flex'; calMsg(); say('Ajuste a quadra. Diga mais perto, mais longe, maior, menor, mais alto ou mais baixo. No fim, diga esta opção.'); }
+function startCal() { if (!tv) return; tvCal = true; paused = true; $('tvcal').style.display = 'flex'; calMsg(); say('Ajuste a quadra pela voz ou pelos botões. Quando ficar bom, confirme.'); }
 function endCal() {
   tvCal = false; paused = false; $('tvcal').style.display = 'none';
   saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Vamos jogar', '#10b981', 'ajuste guardado', 2); say('ajuste guardado, vamos jogar');
 }
 const TVVOICE = [
-  [/mais perto|aproxima/, () => adj('tvView', -0.5, 0, 8, 'Quadra', ' m atrás')],
-  [/mais longe|afasta/, () => adj('tvView', 0.5, 0, 8, 'Quadra', ' m atrás')],
-  [/maior|aumenta/, () => adj('tvZoom', 0.1, 0.5, 2.5, 'Tamanho', '')],
-  [/menor|diminui/, () => adj('tvZoom', -0.1, 0.5, 2.5, 'Tamanho', '')],
-  [/mais alto|mais alta|sobe/, () => adj('tvLift', 0.05, -1, 1, 'Altura', ' m')],
-  [/mais baixo|mais baixa|desce/, () => adj('tvLift', -0.05, -1, 1, 'Altura', ' m')],
+  // perto/longe mexe na distância; se ela já está no limite, aumenta ou diminui o tamanho, para sempre mudar algo
+  [/mais perto|aproxima|perto|chega/, () => (+cfg.tvView <= 0 ? adj('tvZoom', 1, 0.4, 3, 'Tamanho', '', 1.2) : adj('tvView', -1.5, 0, 12, 'Distância', ' metros'))],
+  [/mais longe|afasta|longe|recua/, () => (+cfg.tvView >= 12 ? adj('tvZoom', -1, 0.4, 3, 'Tamanho', '', 1 / 1.2) : adj('tvView', 1.5, 0, 12, 'Distância', ' metros'))],
+  [/maior|aumenta|grande|amplia/, () => adj('tvZoom', 1, 0.4, 3, 'Tamanho', '', 1.2)],
+  [/menor|diminui|pequen|reduz/, () => adj('tvZoom', -1, 0.4, 3, 'Tamanho', '', 1 / 1.2)],
+  [/mais alto|mais alta|sobe|subir|alto|alta|cima/, () => adj('tvLift', 0.1, -1.5, 1.5, 'Altura', ' metro')],
+  [/mais baixo|mais baixa|desce|descer|baixo|baixa/, () => adj('tvLift', -0.1, -1.5, 1.5, 'Altura', ' metro')],
   [/esta opcao|essa opcao|pronto|confirma|salva|guarda|comeca|comecar/, () => { if (tvCal) endCal(); else { saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Guardado', '#10b981', 'ajuste salvo', 2); say('ajuste guardado'); } }],
   [/ajusta|calibra/, () => startCal()],
   [/comando|ajuda/, () => say('Diga: mais perto, mais longe, maior, menor, mais alto, mais baixo, recentrar, pausa, continuar, ajustar, e no fim, esta opção.')],
@@ -915,18 +922,46 @@ const VOICE = [
 ];
 function voiceCmd(text) {
   const t = norm(text);
-  for (const [re, fn] of (tv ? TVVOICE.concat(VOICE) : VOICE)) if (new RegExp('\\b(?:' + re.source + ')').test(t)) { fn(); return; }   // só no começo da palavra
+  for (const [re, fn] of (tv ? TVVOICE.concat(VOICE) : VOICE)) if (new RegExp('\\b(?:' + re.source + ')').test(t)) { fn(); return true; }   // só no começo da palavra
+  return false;
 }
+// indicador do microfone (modo TV): ouvindo / parado, e as últimas palavras ouvidas
+let micLast = '';
+function micState(st) {
+  const el = $('micpill'); if (!el) return;
+  if (st === 'off') { el.className = 'off'; el.textContent = '● Microfone parado. Toque aqui para ligar'; return; }
+  if (st !== 'ok') { el.className = 'off'; el.textContent = st; return; }
+  el.className = 'on'; el.textContent = '● Ouvindo' + (micLast ? ': "' + micLast + '"' : '');
+}
+function micHeard(t) { micLast = String(t).trim().slice(-40); if (voiceOn) micState('ok'); }
 function startVoice() {
   if (cfg.voice !== '1' || voiceOn) return;
   if (!SR) { setTimeout(() => showMsg('Sem voz aqui', '#fde68a', 'este navegador não reconhece comandos de voz', 3), 4200); return; }
   try {
-    rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = false;
-    rec.onresult = (e) => { const r = e.results[e.results.length - 1]; if (r && r[0]) voiceCmd(r[0].transcript); };
-    rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceOn = false; showMsg('Microfone bloqueado', '#fde68a', 'libere o microfone para usar a voz', 3); } };
-    rec.onend = () => { if (voiceOn && (vr || tv)) setTimeout(() => { try { rec.start(); } catch (e) {} }, 250); };
+    rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true;
+    // cada frase ouvida: age logo pelos resultados parciais, uma vez por palavra nova;
+    // o que começou enquanto o próprio app falava é ignorado (é o som da TV, não você)
+    let seen = [];
+    rec.onresult = (e) => {
+      for (let i = e.resultIndex || 0; i < e.results.length; i++) {
+        const r = e.results[i]; if (!r || !r[0]) continue;
+        if (!seen[i]) seen[i] = { done: '', echo: speaking(), fin: false };
+        const s = seen[i], txt = norm(r[0].transcript).trim();
+        if (s.fin) continue;                       // frase já tratada (o iPhone às vezes manda de novo)
+        if (r.isFinal) s.fin = true;
+        if (s.echo) continue;
+        const fresh = txt.startsWith(s.done) ? txt.slice(s.done.length).trim() : txt;
+        if (fresh) { micHeard(r[0].transcript); if (voiceCmd(fresh)) s.done = txt; }
+      }
+    };
+    rec.onstart = () => { seen = []; micState('ok'); };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed') { voiceOn = false; micState('Microfone bloqueado: Ajustes > Safari > Microfone'); showMsg('Microfone bloqueado', '#fde68a', 'libere o microfone para usar a voz', 3); }
+      else if (e.error === 'service-not-allowed') { voiceOn = false; micState('Voz desligada: ative o Ditado em Ajustes > Geral > Teclado'); showMsg('Voz desligada', '#fde68a', 'ative o Ditado do iPhone', 3); }
+    };
+    rec.onend = () => { if (voiceOn && (vr || tv)) setTimeout(() => { try { rec.start(); } catch (e) { micState('off'); } }, 250); else micState('off'); };
     voiceOn = true; rec.start();
-  } catch (e) { voiceOn = false; }
+  } catch (e) { voiceOn = false; micState('off'); }
 }
 function stopVoice() { voiceOn = false; try { rec && rec.stop(); } catch (e) {} }
 
@@ -950,12 +985,13 @@ function exitVR() {
   try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
 }
 async function enterTV() {
-  ensureAudio();
+  ensureAudio(); startVoice();   // antes de qualquer espera: o iPhone só libera o microfone no toque
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
   try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
   tv = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
   saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
-  $('tvbar').style.display = 'flex';
+  $('tvbar').style.display = 'flex'; $('micpill').style.display = 'block';
+  if (cfg.voice !== '1') micState('Voz desligada no menu (Comando de voz)'); else if (!SR) micState('Este navegador não ouve comandos de voz'); else micState(voiceOn ? 'ok' : 'off');
   startCal();
   if (cfg.track === 'frente' && !(face.cam && face.cam.running)) startFace();
   if (!sens.connected && !demo) showMsg('Sem raquete', '#fde68a', 'conecte no menu ou use a demonstração', 3);
@@ -965,7 +1001,7 @@ async function enterTV() {
 function exitAny() { if (tv) exitTV(); else exitVR(); }
 function exitTV() {
   stopVoice(); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
-  tv = false; tvCal = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('tvbar').style.display = 'none'; $('tvcal').style.display = 'none'; hudMsg.until = 0;
+  tv = false; tvCal = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('tvbar').style.display = 'none'; $('tvcal').style.display = 'none'; $('micpill').style.display = 'none'; hudMsg.until = 0;
   if (trip.src === 'face') stopFace();
   camera.quaternion.identity(); camera.updateProjectionMatrix();
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
@@ -999,6 +1035,7 @@ $('btTV').onclick = enterTV;
 $('btFace').onclick = () => { if (face.cam && face.cam.running) { stopFace(); $('btFace').textContent = 'Testar a câmera da frente'; } else { startFace(); $('btFace').textContent = 'Desligar a câmera da frente'; } };
 $('tvRecenter').onclick = (e) => { e.stopPropagation(); recenterAll(); };
 $('tvMenu').onclick = (e) => { e.stopPropagation(); exitAny(); };
+$('micpill').onclick = (e) => { e.stopPropagation(); if (cfg.voice !== '1') { cfg.voice = '1'; syncUI(); saveCfg(); } if (voiceOn) { try { rec.stop(); } catch (x) {} } else startVoice(); };
 $('tvAdjust').onclick = (e) => { e.stopPropagation(); if (tvCal) endCal(); else startCal(); };
 for (const b of (document.querySelectorAll ? document.querySelectorAll('#tvcal button') : [])) b.onclick = (e) => { e.stopPropagation(); voiceCmd(b.dataset.cmd); };
 $('btDemoTV').onclick = () => {

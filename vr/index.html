@@ -39,6 +39,7 @@ button:disabled{opacity:.45}
 #err{position:fixed;left:10px;right:10px;top:40px;z-index:20;display:none;background:#7f1d1d;color:#fff;font-size:16px;padding:14px;border-radius:12px;line-height:1.4}
 #tvbar{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}#tvbar button{pointer-events:auto;width:auto;min-width:110px;margin:0;padding:10px 16px;font-size:16px;border-radius:12px;background:rgba(15,23,42,.55);color:#fff;border:1px solid rgba(255,255,255,.25)}
 #tvcal{position:fixed;left:0;right:0;top:max(40px,env(safe-area-inset-top));display:none;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 10px;z-index:3;pointer-events:none}#tvcal button{pointer-events:auto;width:auto;margin:0;padding:8px 12px;font-size:15px;border-radius:10px;background:rgba(15,23,42,.6);color:#fff;border:1px solid rgba(255,255,255,.25)}#tvcal button.go{background:rgba(16,185,129,.75)}
+#micpill{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:none;z-index:4;max-width:60vw;padding:6px 12px;font-size:14px;border-radius:14px;background:rgba(15,23,42,.6);color:#fff;border:1px solid rgba(255,255,255,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#micpill.on{color:#86efac}#micpill.off{color:#fde68a}
 #facePrev video{width:160px;height:120px;object-fit:cover;transform:scaleX(-1);border-radius:8px;background:#000;display:block;margin:6px 0}
 #exitbtn{position:fixed;top:0;left:50%;transform:translateX(-50%);width:54px;height:30px;border-radius:0 0 10px 10px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;padding:0;margin:0;z-index:3;display:none}
 </style>
@@ -47,6 +48,7 @@ button:disabled{opacity:.45}
 <canvas id="cv"></canvas>
 <button id="exitbtn">menu</button>
 <div id="tvbar"><button id="tvRecenter">Recentrar</button><button id="tvAdjust">Ajustar</button><button id="tvMenu">Menu</button></div>
+<div id="micpill"></div>
 <div id="tvcal"><button data-cmd="mais perto">Mais perto</button><button data-cmd="mais longe">Mais longe</button><button data-cmd="maior">Maior</button><button data-cmd="menor">Menor</button><button data-cmd="mais alto">Mais alto</button><button data-cmd="mais baixo">Mais baixo</button><button data-cmd="esta opcao" class="go">Pronto, jogar</button></div>
 <div id="err" onclick="this.style.display='none'"></div>
 <div id="rot">Gire o celular na horizontal<br>e encaixe no óculos.</div>
@@ -101,13 +103,13 @@ button:disabled{opacity:.45}
     <div class="row"><label>Sua distância até a TV</label><input id="cfgTvDist" type="range" min="1.2" max="5" step="0.1"><span class="val" id="vTvDist"></span></div>
     <div class="row"><label>Altura da TV do piso</label><input id="cfgTvH" type="range" min="0.3" max="2.2" step="0.05"><span class="val" id="vTvH"></span></div>
     <div class="row"><label>Essa altura é medida até</label><select id="cfgTvRef"><option value="centro">O meio da tela</option><option value="base">A borda de baixo da tela</option></select></div>
-    <div class="row"><label>Quadra mais perto ou mais longe</label><input id="cfgTvView" type="range" min="0" max="8" step="0.5"><span class="val" id="vTvView"></span></div>
-    <div class="row"><label>Tamanho da quadra na tela</label><input id="cfgTvZoom" type="range" min="0.5" max="2.5" step="0.05"><span class="val" id="vTvZoom"></span></div>
-    <div class="row"><label>Altura da quadra na tela</label><input id="cfgTvLift" type="range" min="-1" max="1" step="0.05"><span class="val" id="vTvLift"></span></div>
+    <div class="row"><label>Quadra mais perto ou mais longe</label><input id="cfgTvView" type="range" min="0" max="12" step="0.5"><span class="val" id="vTvView"></span></div>
+    <div class="row"><label>Tamanho da quadra na tela</label><input id="cfgTvZoom" type="range" min="0.4" max="3" step="0.05"><span class="val" id="vTvZoom"></span></div>
+    <div class="row"><label>Altura da quadra na tela</label><input id="cfgTvLift" type="range" min="-1.5" max="1.5" step="0.05"><span class="val" id="vTvLift"></span></div>
     <div class="row"><label>Quando você chega perto ou se afasta da TV</label><select id="cfgTvDepthK"><option value="0">A quadra não muda</option><option value="0.25">Muda pouco</option><option value="1">Muda como numa janela de verdade</option></select></div>
     <button id="btTV" class="ok">Entrar no modo TV</button>
     <button id="btDemoTV" class="ghost">Demonstração na TV (sem placa)</button>
-    <p class="small">Ao entrar, a bola espera você ajustar a quadra: diga "mais perto", "mais longe", "maior", "menor", "mais alto" ou "mais baixo" (ou toque nos botões no alto da tela) e, no fim, "esta opção" para guardar e começar. "Ajustar" volta a esse ajuste. Fique no meio, de frente para a TV, na distância marcada, e toque em <b>Recentrar</b> ou diga "recentrar". <b>Menu</b> volta para cá. No teclado: espaço recentra, Esc volta, P pausa. Se a quadra andar para o lado errado quando você anda, mude "Lados da câmera da frente". Os comandos de voz são os mesmos do óculos.</p>
+    <p class="small">Ao entrar, a bola espera você ajustar a quadra: diga "mais perto", "mais longe", "maior", "menor", "mais alto" ou "mais baixo" (ou toque nos botões no alto da tela) e, no fim, "esta opção" para guardar e começar. Cada comando mexe bastante; fale um de cada vez, depois que o app terminar de falar. No canto de cima aparece "Ouvindo" e a última frase que ele entendeu; se aparecer "Microfone parado", toque nele. "Ajustar" volta a esse ajuste. Fique no meio, de frente para a TV, na distância marcada, e toque em <b>Recentrar</b> ou diga "recentrar". <b>Menu</b> volta para cá. No teclado: espaço recentra, Esc volta, P pausa. Se a quadra andar para o lado errado quando você anda, mude "Lados da câmera da frente". Os comandos de voz são os mesmos do óculos.</p>
   </div>
 
   <div class="card">
@@ -140,6 +142,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=10"></script>
+<script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

@@ -107,5 +107,5 @@ No Safari não há Bluetooth, então a raquete de verdade só funciona no Bluefy
 
 ### Ajuste da quadra na TV (antes de jogar)
 
-Ao entrar no modo TV a bola espera. Diga "mais perto" ou "mais longe" (onde a quadra fica), "maior" ou "menor" (tamanho na tela), "mais alto" ou "mais baixo" (altura na tela), ou toque nos botões no alto da tela. "Esta opção" guarda e começa o jogo. "Ajustar" (botão ou voz) volta ao ajuste.
+Ao entrar no modo TV a bola espera. Diga "mais perto" ou "mais longe" (onde a quadra fica), "maior" ou "menor" (tamanho na tela), "mais alto" ou "mais baixo" (altura na tela), ou toque nos botões no alto da tela. "Esta opção" guarda e começa o jogo. "Ajustar" (botão ou voz) volta ao ajuste. Também vale "perto", "longe", "aproximar", "afastar". Fale um comando de cada vez, depois que o app terminar de falar (ele ignora o que ouve enquanto ele mesmo fala, para não obedecer ao som da TV). No canto de cima aparece "Ouvindo" e a última frase entendida; "Microfone parado" quer dizer que é só tocar nele para ligar de novo.
 "Quando você chega perto ou se afasta da TV" escolhe quanto a quadra muda com a sua distância: não muda, muda pouco (padrão) ou como numa janela de verdade. Os lados e a altura continuam seguindo você.
