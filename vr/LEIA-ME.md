@@ -139,6 +139,15 @@ No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x)
 6. "Silêncio" para de falar o resultado. "Volta a falar" liga de novo.
 7. Na barra de baixo da TV também há os botões "Lançar bola" e "Saque".
 
+### Raquete de verdade no óculos (versão 26)
+1. No menu, em "Raquete no óculos", deixe "Raquete de verdade, sem sensor". Ao entrar no óculos, o iPhone liga a câmera de trás, que fica virada para a frente, como os seus olhos.
+2. A tampa da frente do óculos tem que ficar aberta (ou com o furo da câmera livre). Com ela fechada a câmera não vê nada.
+3. Se a cor da raquete ainda não foi gravada, o app pede: segure a raquete na sua frente, no meio da visão, com o braço esticado, e fique parado. Para gravar de novo, diga "cor".
+4. A raquete aparece onde ela está de verdade, mas só quando está na frente dos seus olhos. Olhe para a bola, como no jogo de verdade, que a câmera vê a raquete chegando.
+5. Valem os mesmos comandos do modo TV: "lançar bola", "saque", "automático", "silêncio", "raquete menor", "abaixe", "está bom", "está ruim". "O que posso falar" mostra a lista no painel, nas duas lentes.
+6. Se a raquete andar ao contrário (sobe quando você desce), diga "câmera invertida". Se andar de lado quando você sobe, diga "gira a câmera" até ficar certo.
+7. Os botões da tela não dão para tocar com o iPhone dentro do óculos: no óculos tudo é pela voz.
+
 ### Quando você pula ou se abaixa
 
 No menu, "Quando você pula ou se abaixa": "Como num jogo" (padrão) leva a vista junto, e a quadra desce na tela quando você pula; "Como uma janela de verdade" é o jeito antigo, em que a quadra sobe; "A altura não muda" ignora a altura.

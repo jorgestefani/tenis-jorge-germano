@@ -60,7 +60,7 @@ button:disabled{opacity:.45}
 
 <div id="menu">
   <div class="card" style="background:transparent;border:0;padding:0 2px">
-    <h1>🎾 Treinador VR <small style="font-size:12px;opacity:.6">versão 25</small></h1>
+    <h1>🎾 Treinador VR <small style="font-size:12px;opacity:.6">versão 26</small></h1>
     <p class="sub">Tênis Jorge e Germano · raquete com sensor + óculos VR Box</p>
   </div>
 
@@ -91,9 +91,10 @@ button:disabled{opacity:.45}
 
   <div class="card">
     <h2>3. Jogar</h2>
+    <div class="row"><label>Raquete no óculos</label><select id="cfgVrRacket"><option value="1">Raquete de verdade, sem sensor (a câmera de trás vê a parte colorida)</option><option value="0">Raquete com sensor (Bluetooth)</option></select></div>
     <button id="btEnter" class="ok">Entrar no óculos</button>
     <button id="btDemoVR" class="ghost">Demonstração no óculos (sem placa)</button>
-    <p class="small">Dentro do óculos: <b>toque na tela</b> ou aperte o <b>botão da placa</b> para recentrar (olhe para a frente com a raquete apontando para a frente). Toque longo na tela volta para este menu. Comandos de voz: "mais perto", "mais longe", "imagem maior", "imagem menor", "abrir" e "fechar" (lentes), "mais rápido", "devagar", "pausa", "continuar", "recentrar", "menu". No fim diga "esta opção" para guardar o ajuste.</p>
+    <p class="small">Dentro do óculos: <b>toque na tela</b> ou aperte o <b>botão da placa</b> para recentrar (olhe para a frente com a raquete apontando para a frente). Toque longo na tela volta para este menu. Com a raquete de verdade, a câmera de trás do iPhone vê a raquete: deixe aberta a tampa da frente do óculos. Diga "lançar bola", "saque", "o que posso falar" (a lista aparece nas lentes). Comandos de voz: "mais perto", "mais longe", "imagem maior", "imagem menor", "abrir" e "fechar" (lentes), "mais rápido", "devagar", "pausa", "continuar", "recentrar", "menu". No fim diga "esta opção" para guardar o ajuste.</p>
   </div>
 
   <div class="card">
@@ -151,6 +152,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=25"></script>
+<script type="module" src="js/app.js?v=26"></script>
 </body>
 </html>

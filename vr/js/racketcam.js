@@ -14,7 +14,7 @@ export function rgb2hsv(r, g, b) {
 const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 
 // pixels: RGBA de W x H. color: { h, s, v }. Devolve { ok, nx, ny, n }
-export function findColor(px, w, h, color) {
+export function findColor(px, w, h, color, rad) {
   // "cor viva" = saturação x brilho (croma). Separa a raquete de roupa e sofá escuros do mesmo tom (camiseta azul-marinho)
   const c0 = color.c != null ? color.c : color.s * color.v;
   const minC = Math.max(0.035, c0 * 0.45), tol = 20;
@@ -27,7 +27,7 @@ export function findColor(px, w, h, color) {
   }
   if (n < 4) return { ok: 0, n, weak, hit };
   // segunda passada: só os pontos perto do primeiro centro (tira outras coisas da mesma cor longe dali)
-  let cx = sx / n, cy = sy / n; const R = Math.max(12, w * 0.18);
+  let cx = sx / n, cy = sy / n; const R = rad || Math.max(12, w * 0.18);
   for (let it = 0; it < 2; it++) {
     let tx = 0, ty = 0, m = 0;
     for (let k = 0; k < w * h; k++) if (hit[k]) { const x = k % w, y = (k / w) | 0; if (Math.abs(x - cx) < R && Math.abs(y - cy) < R) { tx += x; ty += y; m++; } }
