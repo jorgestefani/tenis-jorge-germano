@@ -1,8 +1,8 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=17';
-import { createRacketCam, findColor, sampleCenter, sampleInfo } from './racketcam.js?v=17';
+import { createHeadCam, HFOV } from './headcam.js?v=18';
+import { createRacketCam, findColor, autoColor, colorName } from './racketcam.js?v=18';
 
 const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
 const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
@@ -417,7 +417,7 @@ function camToRoom(a, b, c) {
 }
 function rcDetect() {
   const on = tv && cfg.racketCam === '1' && face.cam && face.cam.running;
-  rcBox(on && !rc.step && !camGuide);
+  rcBox(on && !camGuide);
   if (!on) return;
   const v = face.cam.video; if (!v || !v.videoWidth) { rcSay('Raquete: câmera ainda ligando'); return; }
   const now = performance.now(); if (now - rc.lastT < 30) return; rc.lastT = now;   // ~30 vezes por segundo
@@ -489,33 +489,45 @@ function rcPose(now) {
 function colorStart() {
   if (!tv || !(face.cam && face.cam.running)) { say('Ligue a câmera da frente primeiro'); return; }
   tvCal = false; calButtons(false); paused = true; hudMsg.until = 0; $('tvbar').style.display = 'none';
-  rc.step = { okSince: 0, h: null, lastSay: 0, t0: performance.now() };
+  rc.step = { okSince: 0, h: null, lastSay: 0, t0: performance.now(), cand: null, done: false };
   const g = $('camguide'); g.style.display = 'flex'; g.className = 'color';
-  $('cgTitle').textContent = 'Cor da raquete';
-  $('cgTxt').textContent = 'Chegue a 1 metro do iPhone e segure a cabeça da raquete, com a cartolina colorida, dentro do círculo rosa, parada.';
+  $('cgTitle').textContent = 'Cor da raquete'; $('cgOk').textContent = 'Gravar esta cor';
+  $('cgTxt').textContent = 'Do seu lugar, mostre a raquete para o iPhone e segure parada uns 2 segundos.';
   const v = face.cam.video, box = $('cgVid'); if (v && box && !box.contains(v)) box.insertBefore(v, box.firstChild);
-  say('Chegue perto do iPhone e segure a cabeça da raquete dentro do círculo.');
+  say('Mostre a raquete para o iPhone e segure parada.');
 }
 function colorEnd(ok) {
   if (!rc.step) return; rc.step = null;
-  const g = $('camguide'); g.style.display = 'none'; g.className = ''; $('cgTitle').textContent = 'Posicione a câmera';
+  const g = $('camguide'); g.style.display = 'none'; g.className = ''; $('cgTitle').textContent = 'Posicione a câmera'; $('cgOk').textContent = 'Já está bom';
   const v = face.cam && face.cam.video, pv = $('facePrev'); if (v && pv) pv.appendChild(v);
-  if (ok) { saveCfg(); saved = JSON.stringify(cfg); sfx.ok(); say('Cor gravada. Volte para o seu lugar.'); }
-  if (ok) setTimeout(() => { if (tv) guideStart(); }, 1500);   // volta para o lugar e centraliza de novo
-  else startCal();
+  startCal();
+}
+// grava a cor achada e mostra a confirmação na tela por 2,5 s
+function colorSave(c) {
+  const st = rc.step; if (!st || st.done) return;
+  cfg.rcH = Math.round(c.h); cfg.rcS = Math.round(c.s * 100) / 100; cfg.rcV = Math.round(c.v * 100) / 100;
+  saveCfg(); saved = JSON.stringify(cfg); st.done = true; sfx.ok();
+  const nome = colorName(c.h);
+  $('cgTitle').textContent = 'Cor gravada: ' + nome; $('cgTxt').textContent = 'Pronto! A raquete ' + nome + ' fica marcada de amarelo no quadrinho do canto.';
+  $('camguide').className = 'color ok'; stripNote('Cor da raquete gravada: ' + nome);
+  say('Cor da raquete gravada, ' + nome);
+  setTimeout(() => colorEnd(true), 2500);
 }
 function colorTick(px, now) {
-  const st = rc.step, c = sampleCenter(px, rc.cam.W, rc.cam.H, 0.035);
+  const st = rc.step; if (st.done) return;
+  const c = autoColor(px, rc.cam.W, rc.cam.H);
+  rcDraw(px, c ? findColor(px, rc.cam.W, rc.cam.H, c) : null);   // o quadrinho mostra em amarelo o que seria a raquete
   const near = c && st.h != null && Math.abs(((c.h - st.h + 540) % 360) - 180) < 12;
   if (c && near) { if (!st.okSince) st.okSince = now; } else st.okSince = 0;
-  if (c) st.h = c.h;
-  const fr = Math.round(sampleInfo.frac * 100);
-  $('cgTxt').textContent = c ? 'Achei a cor. Segure parado…' : fr < 35 ? 'Chegue a 1 metro do iPhone e segure a cabeça da raquete dentro do círculo rosa, parada. (no círculo: ' + fr + '% colorido)' : 'Ponha só a cor da raquete dentro do círculo, sem a fita nem o fundo. (cores misturadas)';
-  if (st.okSince && now - st.okSince > 1200) {
-    cfg.rcH = Math.round(c.h); cfg.rcS = Math.round(c.s * 100) / 100; cfg.rcV = Math.round(c.v * 100) / 100;
-    $('cgTxt').textContent = 'Cor gravada!'; colorEnd(true); return;
-  }
-  if (!c && now - st.lastSay > 9000 && now - st.t0 > 4000) { say('Não estou vendo a cor no círculo'); st.lastSay = now; }
+  st.h = c ? c.h : null; st.cand = c;
+  if (c) { rcSay('Achei ' + colorName(c.h) + ' (' + Math.round(c.frac * 1000) / 10 + '% da imagem)'); $('cgTxt').textContent = 'Achei ' + colorName(c.h) + '. Segure parado…'; }
+  else { rcSay('Ainda não vejo uma cor viva'); $('cgTxt').textContent = 'Do seu lugar, mostre a raquete para o iPhone e segure parada uns 2 segundos. Ainda não vejo uma cor viva.'; }
+  if (st.okSince && now - st.okSince > 1500) { colorSave(c); return; }
+  if (!c && now - st.lastSay > 9000 && now - st.t0 > 5000) { say('Ainda não vejo a raquete. Mostre a parte colorida para o iPhone.'); st.lastSay = now; }
+}
+function colorNow() {   // voz "pronto" ou o botão: grava a cor que está vendo agora
+  const st = rc.step; if (!st || st.done) return;
+  if (st.cand) colorSave(st.cand); else say('Ainda não vejo uma cor viva');
 }
 
 // ---- guia da câmera da frente: diz como posicionar o iPhone e onde ficar, e centraliza sozinho
@@ -1123,8 +1135,9 @@ const VOICE = [
 ];
 function voiceCmd(text) {
   const t = norm(text);
-  if (rc.step) {   // gravando a cor da raquete: só pular e menu
+  if (rc.step) {   // gravando a cor da raquete: gravar, pular e menu
     if (/\b(?:pula|pular|cancela)/.test(t)) { colorEnd(false); return true; }
+    if (/\b(?:pronto|grava|ajusta|ok|esta opcao|essa opcao|confirma|salva)/.test(t)) { colorNow(); return true; }
     if (/\b(?:menu|sair)/.test(t)) { exitAny(); return true; }
     return false;
   }
@@ -1214,7 +1227,7 @@ async function enterTV() {
 function exitAny() { if (tv) exitTV(); else exitVR(); }
 function exitTV() {
   stopVoice(); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
-  if (rc.step) { rc.step = null; $('camguide').className = ''; $('cgTitle').textContent = 'Posicione a câmera'; }
+  if (rc.step) { rc.step = null; $('camguide').className = ''; $('cgTitle').textContent = 'Posicione a câmera'; $('cgOk').textContent = 'Já está bom'; }
   if (camGuide) { camGuide = null; $('camguide').style.display = 'none'; const v = face.cam && face.cam.video, pv = $('facePrev'); if (v && pv) pv.appendChild(v); }
   tv = false; tvCal = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('tvbar').style.display = 'none'; $('tvcal').style.display = 'none'; $('micpill').style.display = 'none'; hudMsg.until = 0;
   if (trip.src === 'face') stopFace();
@@ -1254,7 +1267,7 @@ $('micpill').onclick = (e) => { e.stopPropagation(); if (cfg.voice !== '1') { cf
 $('tvAdjust').onclick = (e) => { e.stopPropagation(); if (tvCal) endCal(); else startCal(); };
 for (const b of (document.querySelectorAll ? document.querySelectorAll('#tvcal button') : [])) b.onclick = (e) => { e.stopPropagation(); voiceCmd(b.dataset.cmd); };
 $('cgSkip').onclick = (e) => { e.stopPropagation(); if (rc.step) colorEnd(false); else guideEnd(false); };
-$('cgOk').onclick = (e) => { e.stopPropagation(); if (rc.step) colorEnd(false); else guideEnd(true); };
+$('cgOk').onclick = (e) => { e.stopPropagation(); if (rc.step) colorNow(); else guideEnd(true); };
 $('btDemoTV').onclick = () => {
   if (!demo) { ensureAudio(); demo = true; sens.connected = false; demoS.phase = 'ready'; $('btDemo').textContent = 'Parar demonstração'; }
   enterTV();

@@ -15,7 +15,8 @@ const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 36
 
 // pixels: RGBA de W x H. color: { h, s, v }. Devolve { ok, nx, ny, n }
 export function findColor(px, w, h, color) {
-  const minS = Math.max(0.2, color.s * 0.45), minV = Math.max(0.12, color.v * 0.3), tol = 25;
+  // brilho mínimo alto: separa a raquete viva de roupa e sofá escuros do mesmo tom (camiseta azul-marinho)
+  const minS = Math.max(0.25, color.s * 0.6), minV = Math.max(0.3, color.v * 0.5), tol = 18;
   let sx = 0, sy = 0, n = 0, weak = 0;
   const hit = new Uint8Array(w * h);
   for (let i = 0, k = 0; k < w * h; i += 4, k++) {
@@ -25,7 +26,7 @@ export function findColor(px, w, h, color) {
   }
   if (n < 4) return { ok: 0, n, weak, hit };
   // segunda passada: só os pontos perto do primeiro centro (tira outras coisas da mesma cor longe dali)
-  let cx = sx / n, cy = sy / n; const R = Math.max(10, w * 0.12);
+  let cx = sx / n, cy = sy / n; const R = Math.max(12, w * 0.18);
   for (let it = 0; it < 2; it++) {
     let tx = 0, ty = 0, m = 0;
     for (let k = 0; k < w * h; k++) if (hit[k]) { const x = k % w, y = (k / w) | 0; if (Math.abs(x - cx) < R && Math.abs(y - cy) < R) { tx += x; ty += y; m++; } }
@@ -55,6 +56,31 @@ export function sampleCenter(px, w, h, rFrac = 0.06) {
   if (R < 0.85) return null;   // cores misturadas: não é uma cor só
   const med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
   return { h: h0, s: med(ss), v: med(vs) };
+}
+
+// acha sozinho a cor viva que ocupa mais espaço na imagem (a raquete), sem precisar de círculo.
+// Ignora tons de pele e madeira pouco saturados, branco, cinza e cores escuras.
+export function autoColor(px, w, h) {
+  const bins = new Float32Array(36), hs = [], ss = [], vs = [];
+  for (let i = 0; i < w * h * 4; i += 4) {
+    const [hh, s2, v2] = rgb2hsv(px[i], px[i + 1], px[i + 2]);
+    if (s2 < 0.35 || v2 < 0.42) continue;
+    if ((hh < 50 || hh > 345) && s2 < 0.6) continue;   // pele, madeira
+    bins[Math.floor(hh / 10) % 36]++; hs.push(hh); ss.push(s2); vs.push(v2);
+  }
+  let best = -1, bn = 0;
+  for (let b = 0; b < 36; b++) { const n = bins[(b + 35) % 36] + bins[b] + bins[(b + 1) % 36]; if (n > bn) { bn = n; best = b; } }
+  if (best < 0 || bn < w * h * 0.004) return null;
+  const c = best * 10 + 5, sel = [];
+  for (let k = 0; k < hs.length; k++) if (hueDiff(hs[k], c) <= 15) sel.push(k);
+  if (sel.length < 8) return null;
+  let cs = 0, sn = 0; for (const k of sel) { cs += Math.cos(hs[k] * Math.PI / 180); sn += Math.sin(hs[k] * Math.PI / 180); }
+  let h0 = Math.atan2(sn, cs) * 180 / Math.PI; if (h0 < 0) h0 += 360;
+  const med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+  return { h: h0, s: med(sel.map((k) => ss[k])), v: med(sel.map((k) => vs[k])), n: sel.length, frac: sel.length / (w * h) };
+}
+export function colorName(h) {
+  return h < 15 || h >= 345 ? 'vermelho' : h < 45 ? 'laranja' : h < 70 ? 'amarelo' : h < 160 ? 'verde' : h < 200 ? 'azul-claro' : h < 255 ? 'azul' : h < 290 ? 'roxo' : 'rosa';
 }
 
 export function createRacketCam() {
