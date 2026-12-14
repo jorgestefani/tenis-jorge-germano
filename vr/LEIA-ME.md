@@ -155,6 +155,14 @@ No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x)
 4. Quando a raquete sai da câmera, ela fica parada onde estava por 2 segundos e depois some.
 5. Limite: a câmera só vê uns 65 por 50 graus na sua frente. A raquete abaixo da cintura ou atrás do corpo não aparece. A imagem da câmera chega com um pequeno atraso.
 
+### Foco e texto na frente (versão 28)
+1. No óculos o resultado da bola é só falado ("dentro", "fora", "passou"). Nenhuma frase aparece na frente durante o jogo. "Mostra o resultado" volta a mostrar; "tira o resultado" esconde de novo.
+2. A imagem agora usa todos os pontos da tela do iPhone nas lentes, então fica mais nítida.
+3. Diga "foco" (ou "está desfocado"): aparece um quadro com letras e o jogo pausa. Gire a rodinha de cima do óculos devagar até as letras pequenas ficarem nítidas. É ela que faz o foco de verdade: aproxima ou afasta as lentes da tela.
+4. Se as letras ou a linha vermelha aparecerem dobradas, diga "olhos mais juntos" ou "olhos mais separados" (1 mm por vez). Se o seu óculos tiver rodinha do lado, ela faz o mesmo nas lentes.
+5. Se a imagem estiver mais alta ou mais baixa que o meio da lente, diga "imagem para cima" ou "imagem para baixo".
+6. Diga "pronto" para guardar, ou "cancela" para voltar como estava.
+
 ### Quando você pula ou se abaixa
 
 No menu, "Quando você pula ou se abaixa": "Como num jogo" (padrão) leva a vista junto, e a quadra desce na tela quando você pula; "Como uma janela de verdade" é o jeito antigo, em que a quadra sobe; "A altura não muda" ignora a altura.

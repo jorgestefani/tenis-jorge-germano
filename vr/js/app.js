@@ -1,9 +1,9 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=27';
-import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=27';
-const APP_V = 27;   // versão: aparece no menu e no quadrinho da raquete
+import { createHeadCam, HFOV } from './headcam.js?v=28';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=28';
+const APP_V = 28;   // versão: aparece no menu e no quadrinho da raquete
 // o Safari pode guardar a página velha: se houver versão nova no site, recarrega sozinho com o número no endereço
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   if (j && +j.v > APP_V && !location.search.includes('v=' + j.v)) location.replace(location.pathname + '?v=' + j.v);
@@ -19,7 +19,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcSize: 0.6, rcGain: 1, rcSmooth: 0.5, rcLift: 0, callOut: '1', vrRacket: '1', vrSize: 1, vrK: 550, vrCamRot: 0, vrCamMir: '0', vrCamCal: '0', vrPitch: 15, rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcSize: 0.6, rcGain: 1, rcSmooth: 0.5, rcLift: 0, callOut: '1', vrRacket: '1', vrSize: 1, vrK: 550, vrCamRot: 0, vrCamMir: '0', vrCamCal: '0', vrPitch: 15, vrRes: '0', eyeY: 0, rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -70,6 +70,10 @@ function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 const canvas = $('cv');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// no óculos desenha com todos os pontos da tela (o iPhone tem 3 por ponto): a imagem fica mais nítida nas lentes
+let curPR = Math.min(window.devicePixelRatio || 1, 2);
+function setSharp(on) { curPR = Math.min(window.devicePixelRatio || 1, on ? 3 : 2); renderer.setPixelRatio(curPR); lastW = 0; }
+const MAXANI = (() => { try { return Math.max(4, renderer.capabilities.getMaxAnisotropy() || 0); } catch (e) { return 4; } })();   // linhas da quadra nítidas de longe
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fd0f5);
 scene.fog = new THREE.Fog(0x8fd0f5, 45, 120);
@@ -82,7 +86,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(6, 18, 9
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); draw(g, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAXANI;
   t.userData = { canvas: c, ctx: g }; return t;
 }
 function flat(w, d, color, y = 0, x = 0, z = 0) {
@@ -221,6 +225,7 @@ const hudTex = canvasTex(768, 256, () => {});
 const hud = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.4), new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
 hud.renderOrder = 10; scene.add(hud);
 let hudMsg = { big: '', color: '#fff', small: '', until: 0 };
+const showMsgReal = (...a) => showMsg(...a);
 function showMsg(big, color = '#ffffff', small = '', secs = 2.2) { hudMsg = { big, color, small, until: performance.now() + secs * 1000 }; drawHud(); }
 let hudStatus = '';
 function drawHud() {
@@ -525,6 +530,29 @@ function orientEnd(ok, why) {
   if (!oc.on) return; oc.on = false; paused = false;
   if (ok) { sfx.ok(); showMsg('Câmera acertada', '#10b981', 'a raquete fica no lugar', 3); say('Pronto, câmera acertada. Agora a raquete fica parada quando você mexe a cabeça. Diga lançar bola.'); }
   else if (why) { showMsg('Não deu para acertar', '#fde68a', why, 4); say('Não deu para acertar a câmera, ' + why + '. Para tentar de novo, diga acertar câmera.'); }
+}
+// ---- teste de foco: um quadro com letras nítidas na frente, enquanto você gira a rodinha do óculos e acerta os olhos pela voz
+const fm = { on: false, mesh: null };
+function focusChart() {
+  if (fm.mesh) return fm.mesh;
+  const t = canvasTex(1024, 512, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    [[150, 'E F P', 95], [90, 'T O Z L', 225], [56, 'L P E D F C', 320], [36, 'F E L O P Z D', 385], [24, 'D E F P O T E C', 430]].forEach(([sz, txt, y]) => { g.font = 'bold ' + sz + 'px system-ui,sans-serif'; g.fillText(txt, w / 2, y); });
+    g.fillStyle = '#000000'; for (let i = 0; i < 12; i++) g.fillRect(60 + i * 8, 40, 3, 420);   // linhas finas: ficam separadas quando está nítido
+    for (let i = 0; i < 12; i++) g.fillRect(w - 156 + i * 8, 40, 3, 420);
+    g.fillStyle = '#e11d48'; g.fillRect(w / 2 - 2, 470, 4, 36); g.font = '600 26px system-ui,sans-serif'; g.fillStyle = '#334155'; g.fillText('uma linha vermelha só = olhos certos', w / 2, 490 - 64 + 64);
+  });
+  fm.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: t, depthTest: false, depthWrite: false, fog: false }));
+  fm.mesh.renderOrder = 998; fm.mesh.visible = false; scene.add(fm.mesh); return fm.mesh;
+}
+function focusStart() {
+  if (!vr) return; focusChart().visible = true; fm.on = true; paused = true;
+  say('Teste de foco. Gire a rodinha de cima do óculos devagar, para um lado e para o outro, até as letras pequenas ficarem nítidas. Se as letras aparecerem dobradas, diga olhos mais juntos ou olhos mais separados. Quando ficar bom, diga pronto.');
+}
+function focusEnd(keep) {
+  if (!fm.on) return; fm.on = false; if (fm.mesh) fm.mesh.visible = false; paused = false;
+  if (keep) { saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Foco guardado', '#10b981', '', 2); say('Foco guardado. Pode jogar.'); }
+  else if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); say('Deixei como estava.'); }
 }
 // no óculos a vista pode olhar um pouco acima da cabeça: você abaixa a cabeça para a câmera ver a raquete e a quadra continua de frente
 const viewQ = new THREE.Quaternion(), pitchQ = new THREE.Quaternion(), XA = new THREE.Vector3(1, 0, 0);
@@ -1036,12 +1064,14 @@ function toss(now) {
 }
 function result(o, kind, extra = '') {
   const sv = !!o.serve;
+  // no óculos o resultado é só falado: a frase na frente atrapalha a visão ("mostra o resultado" volta a mostrar)
+  const showMsg = (vr && cfg.vrRes !== '1') ? () => {} : showMsgReal;
   if (o === B) { B.state = 'done'; B.next = performance.now() + 1100; B.g = 0; }
   else { o.state = 'done'; o.until = performance.now() + 1100; }
   if (kind === 'in') { stats.inn++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); sfx.inn(); showMsg(sv ? 'SAQUE DENTRO!' : 'DENTRO!', '#10b981', extra); callOut(sv ? 'saque dentro' : 'dentro'); }
   else if (kind === 'net') { stats.net++; stats.streak = 0; sfx.net(); showMsg(sv ? 'SAQUE NA REDE' : 'REDE', '#ef4444', extra); callOut(sv ? 'saque na rede' : 'rede'); }
   else if (kind === 'out') { stats.out++; stats.streak = 0; sfx.out(); showMsg(sv ? 'SAQUE FORA' : 'FORA', '#f97316', extra); callOut(extra === 'não passou da rede' ? 'não passou da rede' : (sv ? 'saque fora' : 'fora') + (extra ? ', ' + extra : '')); }
-  else { stats.miss++; stats.streak = 0; showMsg('PASSOU', '#94a3b8', sv ? 'a bola caiu sem você bater' : 'a bola passou da raquete', 1.6); }
+  else { stats.miss++; stats.streak = 0; showMsg('PASSOU', '#94a3b8', sv ? 'a bola caiu sem você bater' : 'a bola passou da raquete', 1.6); if (vr && cfg.vrRes !== '1') callOut('passou'); }
   drawBoard();
 }
 const headNow = new THREE.Vector3(), headPrev = new THREE.Vector3(), nNow = new THREE.Vector3(), nPrev = new THREE.Vector3();
@@ -1265,6 +1295,7 @@ function frameBody(now, dt) {
   } else {
     hud.scale.setScalar(1);
     const vq = viewQuat();
+    if (fm.on && fm.mesh) { fm.mesh.position.copy(camera.position).add(new THREE.Vector3(0, 0, -2.2).applyQuaternion(vq)); fm.mesh.quaternion.copy(vq); }
     hud.position.copy(camera.position).add(new THREE.Vector3(0, -0.32, -1.6).applyQuaternion(vq));
     hud.quaternion.copy(vq);
   }
@@ -1333,7 +1364,7 @@ function render() {
   const pxmm = PX_PER_MM / pageZoom(sw, sh);   // zoom da página (aA) muda o tamanho do ponto
   const half = W / 2, lensPx = cfg.ipd * pxmm;
   const S = Math.floor(Math.min(cfg.eye * pxmm, H, half * 2 - lensPx, lensPx));
-  const eyeSep = 0.064, y0 = Math.floor((H - S) / 2);
+  const eyeSep = 0.064, y0 = Math.max(0, Math.min(H - S, Math.floor((H - S) / 2 + (+cfg.eyeY || 0) * pxmm)));   // "imagem para cima/baixo": acerta a altura do centro da lente
   const vq = viewQuat();
   for (const side of [-1, 1]) {
     eyeCam.fov = cfg.fov; eyeCam.aspect = 1; eyeCam.updateProjectionMatrix();
@@ -1426,7 +1457,7 @@ const VOICE = [
 // conversa durante o jogo: frases curtas e naturais para a raquete, a bola e a quadra.
 // Se ele não disser de quem é, vale o último assunto ("raquete" e depois só "abaixe").
 let talkSubj = 'quadra';
-const HELP_VR = ['Jogo: lançar bola, saque, automático, silêncio', 'Raquete: abaixe, suba, menor, maior, mais suave, cor', 'Bola: mais rápida, mais devagar', 'Imagem: mais perto, mais longe, imagem maior, menor', 'Está bom, está ruim, recentrar, pausa, menu', 'Acertar câmera, cabeça mais baixa, mais alta'];
+const HELP_VR = ['Jogo: lançar bola, saque, automático, silêncio', 'Raquete: abaixe, suba, menor, maior, mais suave, cor', 'Bola: mais rápida, mais devagar', 'Imagem: foco, olhos mais juntos, olhos mais separados', 'Está bom, está ruim, recentrar, pausa, menu', 'Acertar câmera, cabeça mais baixa, mais alta'];
 let helpUntil = 0;
 const HELP = ['Jogo: lançar bola, saque (ou toss), automático, silêncio, volta a falar', 'Raquete: abaixe, suba, menor, maior, mais lenta, mais rápida, mais suave', 'Bola: mais rápida, mais devagar', 'Quadra: mais perto, mais longe, maior, menor, suba, abaixe',
   'Está bom: guarda. Está ruim: volta como estava', 'Esconde quadro, mostra quadro, cor, câmera, menu'];
@@ -1522,6 +1553,18 @@ function voiceCmd(text) {
     if (playCmd(t)) { orientEnd(false, ''); paused = false; return true; }
   }
   if ((vr || tv || demo) && playCmd(t)) return true;
+  if (fm.on) {   // teste de foco aberto
+    if (/\b(?:pronto|esta bom|ta bom|esta opcao|essa opcao|guarda|confirma|salva)\b/.test(t)) { focusEnd(true); return true; }
+    if (/\b(?:cancela|esta ruim|desiste)\b/.test(t)) { focusEnd(false); return true; }
+    if (/\bfoco\b|nitid/.test(t)) { say('O foco de verdade é na rodinha de cima do óculos: ela aproxima ou afasta as lentes da tela. Gire devagar até as letras pequenas ficarem nítidas.'); return true; }
+  }
+  if (vr && /\bfoco\b|desfocad|embacad|nitid|\bborrad/.test(t)) { focusStart(); return true; }
+  if (vr && /\b(?:olhos?|lentes?) mais junt/.test(t)) { adj('ipd', -1, 50, 75, 'Olhos', ' mm'); return true; }
+  if (vr && /\b(?:olhos?|lentes?) mais separ/.test(t)) { adj('ipd', 1, 50, 75, 'Olhos', ' mm'); return true; }
+  if (vr && /\bimagem (?:mais )?(?:para )?cima|\bimagem mais alta|\bsobe a imagem/.test(t)) { adj('eyeY', 1, -10, 10, 'Altura da imagem', ' mm'); return true; }
+  if (vr && /\bimagem (?:mais )?(?:para )?baixo|\bimagem mais baixa|\bdesce a imagem/.test(t)) { adj('eyeY', -1, -10, 10, 'Altura da imagem', ' mm'); return true; }
+  if (vr && /\b(?:mostra|mostrar|volta)\w* (?:o |a )?(?:resultado|frase|texto)/.test(t)) { cfg.vrRes = '1'; saveCfg(); say('Vou mostrar o resultado na frente.'); return true; }
+  if (vr && /\b(?:esconde|tira|tirar|some)\w* (?:o |a )?(?:resultado|frase|texto)/.test(t)) { cfg.vrRes = '0'; saveCfg(); say('Resultado só falado.'); return true; }
   if (vr && /\b(?:acert|calibr|ajust|arrum)\w* (?:a )?camera/.test(t)) { orientStart(); return true; }
   if (vr && /\bespelh\w* (?:a )?(?:camera|imagem)/.test(t)) { cfg.vrCamMir = cfg.vrCamMir === '1' ? '0' : '1'; saveCfg(); showMsg('Câmera espelhada', '#22d3ee', '', 1.5); say('espelhei a imagem da câmera'); return true; }
   if (vr && /\b(?:cabeca|olhar|olho|olhando) mais (?:baixo|baixa)|\binclina(?:r|cao)? mais\b/.test(t)) { adj('vrPitch', 5, 0, 40, 'Cabeça baixa', ' graus'); return true; }
@@ -1583,7 +1626,7 @@ async function enterVR() {
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (e) {}
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
   try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
-  vr = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
+  vr = true; setSharp(true); $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
   saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
   if (camP) {
     camP.then((ok) => {
@@ -1598,7 +1641,7 @@ async function enterVR() {
   checkRot();
 }
 function exitVR() {
-  stopVoice(); stopBackCam(); if (rc.step) { rc.step = null; } oc.on = false; if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
+  if (fm.on) { fm.on = false; if (fm.mesh) fm.mesh.visible = false; } stopVoice(); stopBackCam(); if (rc.step) { rc.step = null; } oc.on = false; setSharp(false); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
   vr = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('rot').style.display = 'none';
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
   try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
@@ -1670,4 +1713,4 @@ $('btDemoTV').onclick = () => {
 };
 
 // para testes
-window.__tvr = { get hudStatus() { return hudStatus; }, headNow, camera, tvPoint, rcScale, rcPlaneZ, RC_NY, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), toss: () => toss(performance.now()), bc, rcOnVR, rcDetectVR, startBackCam, get helpUntil() { return helpUntil; }, queuePlay, playCmd, orientStart, orientFinish, oc, bcDir, viewQuat, get paused2() { return paused; }, get onDemand() { return onDemand; }, set onDemand(v) { onDemand = v; }, result, setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { get hudStatus() { return hudStatus; }, headNow, camera, tvPoint, rcScale, rcPlaneZ, RC_NY, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), toss: () => toss(performance.now()), bc, rcOnVR, rcDetectVR, startBackCam, get helpUntil() { return helpUntil; }, queuePlay, playCmd, orientStart, orientFinish, oc, bcDir, viewQuat, fm, focusStart, get hudMsg() { return hudMsg; }, get pr() { return curPR; }, get paused2() { return paused; }, get onDemand() { return onDemand; }, set onDemand(v) { onDemand = v; }, result, setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
