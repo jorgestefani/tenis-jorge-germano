@@ -214,6 +214,7 @@ let hudStatus = '';
 function drawHud() {
   const g = hudTex.userData.ctx, w = 768, h = 256; g.clearRect(0, 0, w, h);
   const now = performance.now(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (tv && tvCal) { hudTex.needsUpdate = true; return; }   // no ajuste da TV nada cobre a quadra: o retorno vai na faixa do canto
   if (now < hudMsg.until) {
     g.fillStyle = 'rgba(2,6,23,0.55)'; roundRect(g, 84, 18, 600, hudMsg.small ? 170 : 120, 26); g.fill();
     g.fillStyle = hudMsg.color; g.font = 'bold 84px system-ui,sans-serif'; g.fillText(hudMsg.big, w / 2, 80);
@@ -879,17 +880,24 @@ const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 function adj(key, delta, min, max, label, unit, mult) {
   const old = +cfg[key];
   cfg[key] = Math.round(Math.max(min, Math.min(max, mult ? old * mult : old + delta)) * 100) / 100; pending = true; syncUI(); onCfg();
-  if (cfg[key] === old) { showMsg('No limite', '#fde68a', `${label} já está no ${delta > 0 || mult > 1 ? 'máximo' : 'mínimo'}`, 2); say('no limite'); if (tvCal) setTimeout(calMsg, 2100); return; }
+  if (cfg[key] === old) { if (tv) stripNote(`${label} no limite`); else showMsg('No limite', '#fde68a', `${label} já está no ${delta > 0 || mult > 1 ? 'máximo' : 'mínimo'}`, 2); say('no limite'); calShortly(); return; }
   const v = String(cfg[key]).replace('.', ',');
-  showMsg(`${label}: ${v}${unit}`, '#22d3ee', 'diga "esta opção" para guardar', tvCal ? 2 : 2.5); say(`${label} ${v}`);
-  if (tvCal) setTimeout(calMsg, 2100);
+  if (tv) stripNote(`${label} ${v}${unit}`); else showMsg(`${label}: ${v}${unit}`, '#22d3ee', 'diga "esta opção" para guardar', 2.5);
+  say(`${label} ${v}`); calShortly();
 }
 // modo TV: ajuste antes de jogar (quadra mais perto ou longe, maior ou menor, mais alta ou mais baixa)
 let tvCal = false;
-function calMsg() { if (tvCal && performance.now() > hudMsg.until - 50) showMsg('Ajuste a quadra', '#22d3ee', '"mais perto", "maior", "mais alto"… e "esta opção"', 600); }
-function startCal() { if (!tv) return; tvCal = true; paused = true; $('tvcal').style.display = 'flex'; calMsg(); say('Ajuste a quadra pela voz ou pelos botões. Quando ficar bom, confirme.'); }
+// botões do ajuste: aparecem ao entrar e ao tocar na tela, e somem sozinhos para a quadra ficar livre
+let calBtnT = null;
+function calButtons(show, secs = 4) {
+  clearTimeout(calBtnT); $('tvcal').style.display = show && tvCal ? 'flex' : 'none';
+  if (show && tvCal) calBtnT = setTimeout(() => calButtons(false), secs * 1000);
+}
+function calShortly() { if (tvCal && $('tvcal').style.display !== 'none') calButtons(true, 2.5); }
+function calMsg() {}
+function startCal() { if (!tv) return; tvCal = true; paused = true; hudMsg.until = 0; $('tvbar').style.display = 'none'; calButtons(true, 5); stripNote('Ajuste: fale ou toque na tela'); say('Ajuste a quadra pela voz ou pelos botões. Quando ficar bom, confirme.'); }
 function endCal() {
-  tvCal = false; paused = false; $('tvcal').style.display = 'none';
+  tvCal = false; paused = false; calButtons(false); if (tv) $('tvbar').style.display = 'flex'; stripNote('');
   saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Vamos jogar', '#10b981', 'ajuste guardado', 2); say('ajuste guardado, vamos jogar');
 }
 const TVVOICE = [
@@ -926,12 +934,13 @@ function voiceCmd(text) {
   return false;
 }
 // indicador do microfone (modo TV): ouvindo / parado, e as últimas palavras ouvidas
-let micLast = '';
+let micLast = '', micNote = '';
+function stripNote(t) { micNote = t; const el = $('micpill'); if (el && el.className === 'on') micState('ok'); }
 function micState(st) {
   const el = $('micpill'); if (!el) return;
   if (st === 'off') { el.className = 'off'; el.textContent = '● Microfone parado. Toque aqui para ligar'; return; }
   if (st !== 'ok') { el.className = 'off'; el.textContent = st; return; }
-  el.className = 'on'; el.textContent = '● Ouvindo' + (micLast ? ': "' + micLast + '"' : '');
+  el.className = 'on'; el.textContent = '● Ouvindo' + (micLast ? ': "' + micLast + '"' : '') + (micNote ? ' · ' + micNote : '');
 }
 function micHeard(t) { micLast = String(t).trim().slice(-40); if (voiceOn) micState('ok'); }
 function startVoice() {
@@ -990,7 +999,7 @@ async function enterTV() {
   try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
   tv = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
   saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
-  $('tvbar').style.display = 'flex'; $('micpill').style.display = 'block';
+  $('micpill').style.display = 'block';
   if (cfg.voice !== '1') micState('Voz desligada no menu (Comando de voz)'); else if (!SR) micState('Este navegador não ouve comandos de voz'); else micState(voiceOn ? 'ok' : 'off');
   startCal();
   if (cfg.track === 'frente' && !(face.cam && face.cam.running)) startFace();
@@ -1017,7 +1026,7 @@ function checkRot() { $('rot').style.display = 'none'; }
 window.addEventListener('resize', checkRot);
 let pressT = 0, pressTimer = null;
 canvas.addEventListener('pointerdown', () => { if (!vr && !tv) return; pressT = performance.now(); pressTimer = setTimeout(() => { pressTimer = null; exitAny(); }, 900); });
-canvas.addEventListener('pointerup', () => { if ((!vr && !tv) || !pressTimer) return; clearTimeout(pressTimer); pressTimer = null; recenterAll(); });
+canvas.addEventListener('pointerup', () => { if ((!vr && !tv) || !pressTimer) return; clearTimeout(pressTimer); pressTimer = null; if (tv && tvCal) calButtons($('tvcal').style.display === 'none', 6); else recenterAll(); });
 
 $('btConnect').onclick = connectBT;
 $('btTrip').onclick = connectTripod;
