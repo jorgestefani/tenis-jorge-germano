@@ -1,7 +1,7 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam } from './headcam.js?v=10';
+import { createHeadCam } from './headcam.js?v=12';
 
 const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
 const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
@@ -125,11 +125,12 @@ const netH = (x) => 0.914 + (1.07 - 0.914) * Math.min(1, (x / 6.4) ** 2);
     post.position.set(sx, 0.55, 0); scene.add(post);
   }
 }
-// alambrado e faixa
+// alambrado e faixa (o de trás some quando a visão da TV fica atrás dele, senão a tela fica toda verde)
+let backWall = null;
 {
   const fm = new THREE.MeshLambertMaterial({ color: 0x1d4730, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
-  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.6), fm); m.position.set(x, 1.8, z); m.rotation.y = ry; scene.add(m); };
-  wall(21, 0, -19, 0); wall(21, 0, 19, 0); wall(38, -10.5, 0, Math.PI / 2); wall(38, 10.5, 0, Math.PI / 2);
+  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.6), fm); m.position.set(x, 1.8, z); m.rotation.y = ry; scene.add(m); return m; };
+  wall(21, 0, -19, 0); backWall = wall(21, 0, 19, 0); wall(38, -10.5, 0, Math.PI / 2); wall(38, 10.5, 0, Math.PI / 2);
   const banner = canvasTex(1024, 128, (g, w, h) => {
     g.fillStyle = '#0b1120'; g.fillRect(0, 0, w, h); g.fillStyle = '#f59e0b';
     g.font = 'bold 72px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TÊNIS JORGE E GERMANO', w / 2, h / 2 + 4);
@@ -214,7 +215,7 @@ let hudStatus = '';
 function drawHud() {
   const g = hudTex.userData.ctx, w = 768, h = 256; g.clearRect(0, 0, w, h);
   const now = performance.now(); g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (tv && tvCal) { hudTex.needsUpdate = true; return; }   // no ajuste da TV nada cobre a quadra: o retorno vai na faixa do canto
+  if (tv && (tvCal || camGuide)) { hudTex.needsUpdate = true; return; }   // no ajuste da TV nada cobre a quadra: o retorno vai na faixa do canto
   if (now < hudMsg.until) {
     g.fillStyle = 'rgba(2,6,23,0.55)'; roundRect(g, 84, 18, 600, hudMsg.small ? 170 : 120, 26); g.fill();
     g.fillStyle = hudMsg.color; g.font = 'bold 84px system-ui,sans-serif'; g.fillText(hudMsg.big, w / 2, 80);
@@ -376,6 +377,7 @@ const face = { cam: null, last: null, k: 1, tilt: 0, cal: false };
 const setFace = (t, cls = '') => { const a = document.getElementById('faceTxt'), b = document.getElementById('faceDot'); if (a) a.textContent = t; if (b) b.className = 'dot ' + cls; };
 function faceCamY() { const S = tvScreen(16, 9, true); return S.y - S.h / 2 - 0.05; }
 function faceFeed(m) {
+  face.raw = m; face.rawT = performance.now(); if (camGuide) guideTick();
   if (!m.ok) { onTripod({ t: 'pos', ok: 0 }); return; }
   face.last = m;
   if (!face.cal) { faceCalibrate(); return; }
@@ -399,6 +401,49 @@ async function startFace() {
   const pv = document.getElementById('facePrev'); if (pv && face.cam.video && !pv.contains(face.cam.video)) pv.appendChild(face.cam.video);
   return true;
 }
+// ---- guia da câmera da frente: diz como posicionar o iPhone e onde ficar, e centraliza sozinho
+let camGuide = null;
+function guideStart() {
+  if (!tv || cfg.track !== 'frente') { startCal(); return; }
+  if (!(face.cam && face.cam.running) && trip.src !== 'face') startFace();
+  tvCal = false; calButtons(false); paused = true; hudMsg.until = 0; $('tvbar').style.display = 'none';
+  camGuide = { okSince: 0, lastSay: 0, lastTxt: '', t0: performance.now(), done: false };
+  $('camguide').style.display = 'flex'; stripNote('Ajuste da câmera'); guideTick();
+}
+function guideEnd(center) {
+  if (!camGuide) return; camGuide = null; $('camguide').style.display = 'none';
+  const v = face.cam && face.cam.video, pv = $('facePrev'); if (v && pv) pv.appendChild(v);
+  if (center) { recenterHead(); sfx.ok(); }
+  startCal();
+}
+function guideTick() {
+  const g = camGuide; if (!g || g.done) return;
+  const now = performance.now(), D = +cfg.tvDist || 2.5, m = face.raw, running = face.cam && face.cam.running;
+  const v = face.cam && face.cam.video, box = $('cgVid'); if (v && box && !box.contains(v)) box.insertBefore(v, box.firstChild);
+  if (trip.src !== 'face' && now - g.t0 > 4000) { say('Não consegui ligar a câmera da frente'); guideEnd(false); return; }
+  const seen = running && m && m.ok && now - face.rawT < 900;
+  const dot = $('cgDot');
+  if (dot) { dot.style.display = seen && m.nx != null ? 'block' : 'none'; if (seen && m.nx != null) { dot.style.left = (100 - m.nx * 100) + '%'; dot.style.top = (m.ny * 100) + '%'; } }
+  let txt, ok = false;
+  const Dtxt = String(D).replace('.', ',');
+  if (!running) txt = 'Ligando a câmera do iPhone…';
+  else if (!seen) txt = `Não estou vendo você. Fique de frente para a TV, a ${Dtxt} metros dela.`;
+  else if (m.ny < 0.18) txt = 'Seu rosto está no alto da imagem: incline o iPhone um pouco para trás, com a câmera olhando mais para cima.';
+  else if (m.ny > 0.6) txt = 'Seu rosto está baixo na imagem: incline o iPhone um pouco para a frente, ou coloque ele mais baixo.';
+  else if (-m.a > 0.3) txt = 'Dê um passo para a esquerda.';
+  else if (-m.a < -0.3) txt = 'Dê um passo para a direita.';
+  else if (m.c > D + 0.7) txt = 'Dê um passo à frente, na direção da TV.';
+  else if (m.c < D - 0.7) txt = 'Dê um passo para trás.';
+  else { ok = true; txt = 'Ótimo. Fique parado, olhando para a TV…'; }
+  if (ok) { if (!g.okSince) g.okSince = now; } else g.okSince = 0;
+  if (ok && now - g.okSince > 2000) {
+    g.done = true; $('cgTxt').textContent = 'Centralizado!'; say('Centralizado.');
+    setTimeout(() => guideEnd(true), 900); return;
+  }
+  $('cgTxt').textContent = txt; $('camguide').className = ok ? 'ok' : '';
+  if ((txt !== g.lastTxt && now - g.lastSay > 2500) || now - g.lastSay > 7000) { say(txt.replace('…', '')); g.lastSay = now; g.lastTxt = txt; }
+}
+setInterval(() => { if (camGuide) guideTick(); }, 500);
 function stopFace() { if (face.cam) face.cam.stop(); if (trip.src === 'face') { trip.connected = false; trip.src = 'peer'; trip.raw = trip.ref = trip.sm = null; } setFace('Câmera da frente desligada'); }
 function readHead(out) {
   if (nat.q) { out.copy(nat.q); return; }
@@ -849,7 +894,7 @@ function render() {
   if (W !== lastW || H !== lastH || vrRot !== lastRot) { renderer.setSize(W, H, false); applyRot(vrRot, sw, sh); lastW = W; lastH = H; lastRot = vrRot; }
   if (tv) {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
-    tvProjection(W, H); renderer.render(scene, camera); return;
+    tvProjection(W, H); if (backWall) backWall.visible = camera.position.z < 18.7; renderer.render(scene, camera); if (backWall) backWall.visible = true; return;
   }
   if (!vr) {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
@@ -909,6 +954,7 @@ const TVVOICE = [
   [/mais alto|mais alta|sobe|subir|alto|alta|cima/, () => adj('tvLift', 0.1, -1.5, 1.5, 'Altura', ' metro')],
   [/mais baixo|mais baixa|desce|descer|baixo|baixa/, () => adj('tvLift', -0.1, -1.5, 1.5, 'Altura', ' metro')],
   [/esta opcao|essa opcao|pronto|confirma|salva|guarda|comeca|comecar/, () => { if (tvCal) endCal(); else { saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Guardado', '#10b981', 'ajuste salvo', 2); say('ajuste guardado'); } }],
+  [/camera/, () => guideStart()],
   [/ajusta|calibra/, () => startCal()],
   [/comando|ajuda/, () => say('Diga: mais perto, mais longe, maior, menor, mais alto, mais baixo, recentrar, pausa, continuar, ajustar, e no fim, esta opção.')],
 ];
@@ -930,6 +976,12 @@ const VOICE = [
 ];
 function voiceCmd(text) {
   const t = norm(text);
+  if (camGuide) {   // durante o guia da câmera só valem: pular, pronto/recentrar, menu
+    if (/\b(?:pula|pular)/.test(t)) { guideEnd(false); return true; }
+    if (/\b(?:pronto|esta opcao|essa opcao|recentra|centraliza)/.test(t)) { guideEnd(true); return true; }
+    if (/\b(?:menu|sair)/.test(t)) { exitAny(); return true; }
+    return false;
+  }
   for (const [re, fn] of (tv ? TVVOICE.concat(VOICE) : VOICE)) if (new RegExp('\\b(?:' + re.source + ')').test(t)) { fn(); return true; }   // só no começo da palavra
   return false;
 }
@@ -1001,15 +1053,16 @@ async function enterTV() {
   saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
   $('micpill').style.display = 'block';
   if (cfg.voice !== '1') micState('Voz desligada no menu (Comando de voz)'); else if (!SR) micState('Este navegador não ouve comandos de voz'); else micState(voiceOn ? 'ok' : 'off');
-  startCal();
   if (cfg.track === 'frente' && !(face.cam && face.cam.running)) startFace();
+  if (cfg.track === 'frente') guideStart(); else startCal();
   if (!sens.connected && !demo) showMsg('Sem raquete', '#fde68a', 'conecte no menu ou use a demonstração', 3);
   else if (cfg.track === 'nenhum' || (cfg.track === 'tripe' && !trip.connected)) showMsg('Modo TV', '#22d3ee', 'sem câmera a quadra não acompanha a cabeça', 3);
-  setTimeout(() => { recenterHead(); }, 700);
+  if (cfg.track !== 'frente') setTimeout(() => { recenterHead(); }, 700);
 }
 function exitAny() { if (tv) exitTV(); else exitVR(); }
 function exitTV() {
   stopVoice(); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
+  if (camGuide) { camGuide = null; $('camguide').style.display = 'none'; const v = face.cam && face.cam.video, pv = $('facePrev'); if (v && pv) pv.appendChild(v); }
   tv = false; tvCal = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('tvbar').style.display = 'none'; $('tvcal').style.display = 'none'; $('micpill').style.display = 'none'; hudMsg.until = 0;
   if (trip.src === 'face') stopFace();
   camera.quaternion.identity(); camera.updateProjectionMatrix();
@@ -1047,10 +1100,12 @@ $('tvMenu').onclick = (e) => { e.stopPropagation(); exitAny(); };
 $('micpill').onclick = (e) => { e.stopPropagation(); if (cfg.voice !== '1') { cfg.voice = '1'; syncUI(); saveCfg(); } if (voiceOn) { try { rec.stop(); } catch (x) {} } else startVoice(); };
 $('tvAdjust').onclick = (e) => { e.stopPropagation(); if (tvCal) endCal(); else startCal(); };
 for (const b of (document.querySelectorAll ? document.querySelectorAll('#tvcal button') : [])) b.onclick = (e) => { e.stopPropagation(); voiceCmd(b.dataset.cmd); };
+$('cgSkip').onclick = (e) => { e.stopPropagation(); guideEnd(false); };
+$('cgOk').onclick = (e) => { e.stopPropagation(); guideEnd(true); };
 $('btDemoTV').onclick = () => {
   if (!demo) { ensureAudio(); demo = true; sens.connected = false; demoS.phase = 'ready'; $('btDemo').textContent = 'Parar demonstração'; }
   enterTV();
 };
 
 // para testes
-window.__tvr = { voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

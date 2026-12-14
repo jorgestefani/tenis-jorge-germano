@@ -97,10 +97,10 @@ No iPhone espelhado na TV também funciona (raquete pelo Bluefy), mas o comando 
 
 ### Modo TV só com o iPhone (câmera da frente)
 
-1. Ponha o iPhone deitado num suporte logo abaixo da TV, no meio, com a câmera da frente virada para você.
+1. Ponha o iPhone deitado num suporte logo abaixo da TV, no meio (para a TV de 85 polegadas com o centro a 1,5 m, isso dá uns 90 cm a 1 m do piso), com a câmera da frente virada para você e o celular inclinado um pouco para trás (uns 10 a 15 graus), para a câmera olhar para o seu rosto. Fique a 2,5 m da TV.
 2. Abra a página do treinador no Safari e espelhe a tela na TV (Central de Controle > Espelhamento de Tela, ou cabo HDMI).
 3. Em **Modo TV**, deixe "Quem segue a sua cabeça" em **A câmera da frente deste aparelho**. Toque em **Testar a câmera da frente** e libere a câmera: deve aparecer "Vendo você" quando você estiver na distância marcada.
-4. **Entrar no modo TV** (ou a demonstração). Fique no meio, na distância marcada, olhando para a TV, e toque em **Recentrar** (ou diga "recentrar"). **Menu** volta para cá.
+4. **Entrar no modo TV** (ou a demonstração). Primeiro aparece o guia da câmera: a imagem da câmera com um quadro tracejado e uma frase (também falada) dizendo o que fazer: inclinar o iPhone para trás ou para a frente, dar um passo para um lado, para a frente ou para trás. Quando o seu rosto fica no quadro por 2 segundos, ele centraliza sozinho e passa para o ajuste da quadra. "Já está bom" (ou dizer "pronto") centraliza na hora; "Pular" segue sem centralizar. Para refazer, toque na tela no ajuste e depois em **Câmera**, ou diga "câmera". **Menu** volta para cá.
 
 A página acha seus olhos e orelhas na imagem (MediaPipe, roda no próprio celular, nenhuma imagem sai dele). No recentrar ela aprende a sua distância e a inclinação do celular. Se a quadra andar para o lado errado, mude "Lados da câmera da frente".
 No Safari não há Bluetooth, então a raquete de verdade só funciona no Bluefy; a demonstração funciona no Safari.

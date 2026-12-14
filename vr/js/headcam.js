@@ -13,7 +13,7 @@ export function measure(lm, W, H, flip, filt) {
   if (filt) ppm = filt(ppm);
   const f = (Math.max(W, H) / 2) / Math.tan(HFOV / 2);
   let a = (u - W / 2) / ppm; if (flip) a = -a;
-  return { ok: 1, a, b: -(v - H / 2) / ppm, c: f / ppm };
+  return { ok: 1, a, b: -(v - H / 2) / ppm, c: f / ppm, nx: u / W, ny: v / H };   // nx, ny: onde o rosto está na imagem (0 a 1)
 }
 export function createHeadCam({ onPos, onStatus, flip }) {
   const st = { running: false, mode: '', busy: false, rot: 0, lastSeen: 0, rotT: 0, hz: 0, n: 0, t0: 0, video: null, stream: null, worker: null, main: null, errs: 0, hist: [] };
