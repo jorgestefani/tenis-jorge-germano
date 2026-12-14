@@ -59,3 +59,9 @@ Se a imagem ficar dupla, mude "Distância entre as lentes" em Ajustes até as du
 - O programa da placa não foi compilado aqui (não havia o Arduino IDE). Se der erro ao compilar, me mande a mensagem.
 - Não consegui ver a aparência da página aqui. A física, a calibração e o modo óculos foram testados por simulação.
 - O Bluefy diz que tem Bluetooth na página, mas não confirmei se ele passa o movimento da cabeça. Se a quadra não acompanhar a cabeça, me avise.
+
+## App do iPhone (a quadra acompanha o seu passo)
+Na página, o iPhone só sabe para onde a cabeça vira. O app da pasta `app-ios`
+usa a câmera de trás para medir quanto você anda, e também conecta a raquete
+pelo Bluetooth sem precisar do Bluefy. Instalação pelo Xcode do Mac: veja
+`app-ios/COMO-INSTALAR.md`.

@@ -12,7 +12,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -38,6 +38,7 @@ bindCfg('cfgAuto', 'auto', (v) => v, false);
 bindCfg('cfgRot', 'rot', (v) => v, false);
 bindCfg('cfgEye', 'eye', (v) => v + ' mm');
 bindCfg('cfgVoice', 'voice', (v) => v, false);
+bindCfg('cfgSpread', 'spread', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 
 // ---------------------------------------------------------------- cena
@@ -258,13 +259,35 @@ function say(t) {
 }
 
 // ---------------------------------------------------------------- jogador e cabeça
-const player = { eye: new THREE.Vector3(), shoulder: new THREE.Vector3(), side: 1 };
+const player = { eye: new THREE.Vector3(), shoulder: new THREE.Vector3(), shoulder0: new THREE.Vector3(), side: 1 };
 function updatePlayer() {
   const h = cfg.height / 100;
   player.side = cfg.hand === 'E' ? -1 : 1;
   player.eye.set(0, h - 0.11, PZ);
-  player.shoulder.set(player.side * 0.19, h - 0.36, PZ);
+  player.shoulder0.set(player.side * 0.19, h - 0.36, PZ);
+  player.shoulder.copy(player.shoulder0).add(bodyOff);
 }
+// ---------------------------------------------------------------- app do iPhone (câmera mede a posição; Bluetooth pelo app)
+const NATIVE = !!window.__nativeApp;
+const nat = { q: null, p: new THREE.Vector3(), p0: null, track: '', pkts: 0 };
+const bodyOff = new THREE.Vector3();   // quanto o corpo andou desde o recentrar (já virado para a quadra)
+window.__native = {
+  frame(px, py, pz, qx, qy, qz, qw, pkts, track) {
+    if (qw !== undefined && qw !== null) {
+      nat.q = nat.q || new THREE.Quaternion(); nat.q.set(qx, qy, qz, qw); nat.p.set(px, py, pz);
+      if (!nat.p0) nat.p0 = nat.p.clone();
+      gotOri = true;
+    }
+    nat.track = track || '';
+    if (pkts) for (const b of pkts) onPacket(new DataView(new Uint8Array(b).buffer));
+  },
+  bt(state, name) {
+    if (state === 'connected') { device = { name: name || 'Raquete' }; sens.connected = true; demo = false; sens.btn = -1; $('btCal').disabled = false; $('btRecenter').disabled = false; sfx.ok(); }
+    else if (state === 'searching') setBt('Procurando a raquete… ligue a placa perto do celular.');
+    else if (state === 'off') setBt('O Bluetooth do celular está desligado ou sem permissão para o app.');
+    else { sens.connected = false; setBt('A raquete desconectou. Tentando de novo…'); }
+  },
+};
 updatePlayer();
 
 let devOri = null, gotOri = false;
@@ -285,6 +308,7 @@ function guessRot() {
   return upx > 0 ? 90 : -90;
 }
 function readHead(out) {
+  if (nat.q) { out.copy(nat.q); return; }
   if (!devOri) { out.setFromEuler(eul.set(-8 * DEG, 0, 0, 'YXZ')); return; }
   eul.set(devOri.beta * DEG, devOri.alpha * DEG, -devOri.gamma * DEG, 'YXZ');
   out.setFromEuler(eul).multiply(qx90).multiply(tmpQ.setFromAxisAngle(zee, -screenAngle() * DEG));
@@ -294,6 +318,7 @@ const yawTo = (v) => Math.PI - Math.atan2(v.x, v.z);
 function recenterHead() {
   readHead(headQ); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(headQ);
   headYaw.setFromAxisAngle(Y, yawTo(f));
+  if (nat.q) nat.p0 = nat.p.clone();
 }
 
 // ---------------------------------------------------------------- sensor da raquete
@@ -376,6 +401,7 @@ let device = null, chr = null, demo = false;
 const setBt = (t, cls = '') => { $('btTxt').innerHTML = t; $('btDot').className = 'dot ' + cls; };
 async function connectBT() {
   ensureAudio();
+  if (NATIVE) { window.webkit?.messageHandlers?.tvr?.postMessage({ cmd: 'connect' }); setBt('Procurando a raquete…'); return; }
   if (!navigator.bluetooth) {
     setBt('Este navegador não tem Bluetooth para páginas. No iPhone, abra este mesmo endereço no app <b>Bluefy</b>.'); return;
   }
@@ -406,7 +432,8 @@ setInterval(() => {
     const bat = sens.bat <= 100 ? ` · bateria ${sens.bat}%` : '';
     setBt(`Raquete <b>${device ? device.name : ''}</b> conectada · ${sens.hz} leituras/s${bat}${cal.M ? '' : ' · <b>falta calibrar</b>'}`, 'on');
   } else if (demo) setBt('Modo demonstração: a raquete se mexe sozinha.', 'demo');
-  hudStatus = sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : 'conecte a raquete no menu');
+  const trackMsg = NATIVE && nat.track && nat.track !== 'normal' ? 'a câmera não está vendo bem o lugar' : '';
+  hudStatus = trackMsg || (sens.connected ? (sens.hz < 15 ? 'sinal da raquete fraco' : '') : (demo ? 'demonstração' : 'conecte a raquete no menu'));
 }, 1000);
 
 // ---------------------------------------------------------------- demonstração (raquete virtual automática)
@@ -442,12 +469,12 @@ function nextStroke() {
 }
 function contactPoint(stroke) {
   const sideSign = (stroke === 'fh' ? 1 : -1) * player.side;   // lado do corpo em que a bola passa
-  return new THREE.Vector3(player.shoulder.x + sideSign * 1.0, player.shoulder.y - 0.27, PZ - 0.15);
+  return new THREE.Vector3(player.shoulder0.x + sideSign * 1.0, player.shoulder0.y - 0.27, PZ - 0.15);
 }
 function launch(now) {
   B.stroke = nextStroke(); demoS.mirror = (B.stroke === 'bh') !== (player.side < 0);
   const start = new THREE.Vector3(machine.position.x, 0.62, machine.position.z + 0.5);
-  const C = contactPoint(B.stroke); C.x += (Math.random() - 0.5) * 0.25;
+  const C = contactPoint(B.stroke); C.x += (Math.random() - 0.5) * 2 * (+cfg.spread || 0.12);
   const total = Math.hypot(C.x - start.x, C.z - start.z);
   let vh = cfg.speed / 3.6, best = null;
   for (let tries = 0; tries < 30; tries++, vh *= 0.95) {   // bola muito rápida não sobe até a altura do golpe: diminui um pouco
@@ -636,8 +663,15 @@ function frameBody(now, dt) {
   if (flashT > 0) { flashT -= dt; machineLight.intensity = Math.max(0, flashT) * 8; }
   // câmera (com modelo de pescoço)
   readHead(headQ); camera.quaternion.copy(headYaw).multiply(headQ);
-  const neck = new THREE.Vector3(0, 0.07, -0.08);
-  camera.position.copy(player.eye).sub(neck).add(neck.clone().applyQuaternion(camera.quaternion));
+  if (nat.q && nat.p0) {
+    // posição medida pela câmera: o corpo anda junto na quadra
+    bodyOff.subVectors(nat.p, nat.p0).applyQuaternion(headYaw);
+    camera.position.copy(player.eye).add(bodyOff);
+    player.shoulder.copy(player.shoulder0).add(bodyOff);
+  } else {
+    const neck = new THREE.Vector3(0, 0.07, -0.08);
+    camera.position.copy(player.eye).sub(neck).add(neck.clone().applyQuaternion(camera.quaternion));
+  }
   // painel na frente
   hud.position.copy(camera.position).add(new THREE.Vector3(0, -0.32, -1.6).applyQuaternion(camera.quaternion));
   hud.quaternion.copy(camera.quaternion);
@@ -773,4 +807,4 @@ $('btDemoVR').onclick = () => {
 $('exitbtn').onclick = exitVR;
 
 // para testes
-window.__tvr = { voiceCmd, F, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { voiceCmd, F, camera, player, nat, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

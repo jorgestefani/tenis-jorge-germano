@@ -81,6 +81,7 @@ button:disabled{opacity:.45}
     <div class="row"><label>Golpe treinado</label><select id="cfgSide"><option value="fh">Forehand</option><option value="bh">Backhand</option><option value="alt">Alternado</option><option value="rnd">Aleatório</option></select></div>
     <div class="row"><label>Velocidade da bola</label><input id="cfgSpeed" type="range" min="30" max="110" step="5"><span class="val" id="vSpeed"></span></div>
     <div class="row"><label>Intervalo entre bolas</label><input id="cfgInterval" type="range" min="2" max="8" step="0.5"><span class="val" id="vInterval"></span></div>
+    <div class="row"><label>Onde a bola vem</label><select id="cfgSpread"><option value="0.12">Sempre no mesmo lugar</option><option value="0.8">Um passo para os lados</option><option value="1.6">Dois passos para os lados</option></select></div>
     <div class="row"><label>Ajuda para acertar</label><select id="cfgAssist"><option value="0.45">Fácil</option><option value="0.3">Médio</option><option value="0.18">Real</option></select></div>
     <div class="row"><label>Distância entre as lentes</label><input id="cfgIpd" type="range" min="50" max="75" step="1"><span class="val" id="vIpd"></span></div>
     <div class="row"><label>Tamanho da imagem</label><input id="cfgEye" type="range" min="40" max="75" step="1"><span class="val" id="vEye"></span></div>
@@ -93,7 +94,7 @@ button:disabled{opacity:.45}
   </div>
 
   <div class="card small">
-    No iPhone, o Safari não acessa Bluetooth. Para usar a placa, abra esta página no app gratuito <b>Bluefy – Web BLE Browser</b>. No Safari funciona o modo demonstração.
+    No iPhone, o Safari não acessa Bluetooth. Para usar a placa, abra esta página no app gratuito <b>Bluefy – Web BLE Browser</b>. No Safari funciona o modo demonstração.<br><br>Para a quadra acompanhar o seu passo para os lados, use o app do iPhone, que mede o movimento pela câmera: <a href="app-ios/TreinadorVR-app.zip" style="color:#fbbf24">baixar o app</a> e <a href="https://github.com/jorgestefani/tenis-jorge-germano/blob/main/vr/app-ios/COMO-INSTALAR.md" style="color:#fbbf24">como instalar</a>.
   </div>
 </div>
 
@@ -102,6 +103,6 @@ button:disabled{opacity:.45}
   window.addEventListener('error', function (e) { var m = 'Erro: ' + (e.message || e); var t = document.getElementById('btTxt'); if (t) t.textContent = m; var d = document.getElementById('err'); if (d) { d.textContent = m + ' (toque para fechar)'; d.style.display = 'block'; } });
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
-<script type="module" src="js/app.js?v=5"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>
