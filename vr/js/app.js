@@ -647,6 +647,20 @@ function frameBody(now, dt) {
 }
 let lastW = 0, lastH = 0, vrRotT = 0;
 let lastRot = 0;
+// zoom da página: tela física (pontos) dividida pela largura que a página enxerga
+function pageZoom(sw, sh) {
+  const a = Math.min(screen.width || 0, screen.height || 0), b = Math.max(screen.width || 0, screen.height || 0);
+  if (!a || !sw) return 1;
+  let z = (sh >= sw ? a : b) / sw;
+  if (!(z > 0.5 && z < 3.5) || Math.abs(z - 1) < 0.06) z = 1;
+  return z;
+}
+function scrInfo() {
+  const el = document.getElementById('scrInfo'); if (!el) return;
+  const z = pageZoom(innerWidth, innerHeight);
+  el.textContent = `Tela ${innerWidth}×${innerHeight}, zoom ${Math.round(z * 100)}%` + (z !== 1 ? ' (já compensado)' : '');
+}
+setInterval(scrInfo, 2000); scrInfo();
 function applyRot(rot, sw, sh) {
   const st = canvas.style;
   if (!rot) { st.width = '100%'; st.height = '100%'; st.transformOrigin = ''; st.transform = ''; return; }
@@ -666,8 +680,9 @@ function render() {
   // fundo preto e um quadro para cada olho, centrado na lente
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.setClearColor(0x000000, 1); renderer.clear();
   renderer.setScissorTest(true);
-  const half = W / 2, lensPx = cfg.ipd * PX_PER_MM;
-  const S = Math.floor(Math.min(cfg.eye * PX_PER_MM, H, half * 2 - lensPx, lensPx));
+  const pxmm = PX_PER_MM / pageZoom(sw, sh);   // zoom da página (aA) muda o tamanho do ponto
+  const half = W / 2, lensPx = cfg.ipd * pxmm;
+  const S = Math.floor(Math.min(cfg.eye * pxmm, H, half * 2 - lensPx, lensPx));
   const eyeSep = 0.064, y0 = Math.floor((H - S) / 2);
   for (const side of [-1, 1]) {
     eyeCam.fov = cfg.fov; eyeCam.aspect = 1; eyeCam.updateProjectionMatrix();
@@ -706,7 +721,7 @@ const VOICE = [
 ];
 function voiceCmd(text) {
   const t = norm(text);
-  for (const [re, fn] of VOICE) if (re.test(t)) { fn(); return; }
+  for (const [re, fn] of VOICE) if (new RegExp('\\b(?:' + re.source + ')').test(t)) { fn(); return; }   // só no começo da palavra
 }
 function startVoice() {
   if (cfg.voice !== '1' || voiceOn) return;

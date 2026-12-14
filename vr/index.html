@@ -86,6 +86,7 @@ button:disabled{opacity:.45}
     <div class="row"><label>Tamanho da imagem</label><input id="cfgEye" type="range" min="40" max="75" step="1"><span class="val" id="vEye"></span></div>
     <div class="row"><label>Campo de visão</label><input id="cfgFov" type="range" min="60" max="120" step="1"><span class="val" id="vFov"></span></div>
     <div class="row"><label>Imagem no óculos</label><select id="cfgRot"><option value="auto">Girar sozinha</option><option value="90">Celular deitado para a esquerda</option><option value="-90">Celular deitado para a direita</option></select></div>
+    <div class="row"><label>Tela deste celular</label><span class="val" id="scrInfo" style="min-width:0;text-align:left"></span></div>
     <div class="row"><label>Comando de voz no óculos</label><select id="cfgVoice"><option value="1">Ligado</option><option value="0">Desligado</option></select></div>
     <div class="row"><label>Recentrar sozinho (raquete parada à frente)</label><select id="cfgAuto"><option value="1">Sim</option><option value="0">Não</option></select></div>
     <p class="small">Se a imagem ficar dupla no óculos, mexa na distância entre as lentes até as duas se juntarem.</p>
@@ -101,6 +102,6 @@ button:disabled{opacity:.45}
   window.addEventListener('error', function (e) { var m = 'Erro: ' + (e.message || e); var t = document.getElementById('btTxt'); if (t) t.textContent = m; var d = document.getElementById('err'); if (d) { d.textContent = m + ' (toque para fechar)'; d.style.display = 'block'; } });
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
-<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>
