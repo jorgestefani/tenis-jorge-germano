@@ -51,7 +51,7 @@ button:disabled{opacity:.45}
 <body>
 <canvas id="cv"></canvas>
 <button id="exitbtn">menu</button>
-<div id="tvbar"><button id="tvRecenter">Recentrar</button><button id="tvAdjust">Ajustar</button><button id="tvMenu">Menu</button></div>
+<div id="tvbar"><button id="tvLaunch">Lançar bola</button><button id="tvToss">Saque</button><button id="tvRecenter">Recentrar</button><button id="tvAdjust">Ajustar</button><button id="tvMenu">Menu</button></div>
 <div id="micpill"></div><div id="vozHelp"></div>
 <div id="camguide"><div id="cgVid"><div id="cgBox"></div><div id="cgDot"></div><div id="cgRing"></div></div><div id="cgSide"><div id="cgTitle">Posicione a câmera</div><div id="cgTxt">Ligando a câmera do iPhone…</div><div id="cgBtns"><button id="cgOk">Já está bom</button><button id="cgSkip">Pular</button></div></div></div>
 <div id="rcBox"><canvas id="rcCv" width="128" height="96"></canvas><div id="rcTxt">Raquete</div><div id="rcNum"></div></div><div id="tvcal"><button data-cmd="mais perto">Mais perto</button><button data-cmd="mais longe">Mais longe</button><button data-cmd="maior">Maior</button><button data-cmd="menor">Menor</button><button data-cmd="mais alto">Mais alto</button><button data-cmd="mais baixo">Mais baixo</button><button data-cmd="menos lado">Lados menos</button><button data-cmd="mais lado">Lados mais</button><button data-cmd="camera">Câmera</button><button data-cmd="cor">Cor da raquete</button><button data-cmd="raquete menor">Raquete menor</button><button data-cmd="raquete maior">Raquete maior</button><button data-cmd="abaixe a raquete">Abaixar raquete</button><button data-cmd="suba a raquete">Subir raquete</button><button data-cmd="raquete mais lenta">Raquete mais lenta</button><button data-cmd="raquete mais rapida">Raquete mais rápida</button><button data-cmd="raquete mais suave">Raquete mais suave</button><button data-cmd="raquete menos suave">Raquete menos suave</button><button data-cmd="escala real">Escala real</button><button data-cmd="escala treino">Escala treino</button><button data-cmd="esta opcao" class="go">Pronto, jogar</button></div>
@@ -60,7 +60,7 @@ button:disabled{opacity:.45}
 
 <div id="menu">
   <div class="card" style="background:transparent;border:0;padding:0 2px">
-    <h1>🎾 Treinador VR <small style="font-size:12px;opacity:.6">versão 24</small></h1>
+    <h1>🎾 Treinador VR <small style="font-size:12px;opacity:.6">versão 25</small></h1>
     <p class="sub">Tênis Jorge e Germano · raquete com sensor + óculos VR Box</p>
   </div>
 
@@ -151,6 +151,6 @@ button:disabled{opacity:.45}
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
 <script src="js/peerjs.min.js"></script>
-<script type="module" src="js/app.js?v=24"></script>
+<script type="module" src="js/app.js?v=25"></script>
 </body>
 </html>

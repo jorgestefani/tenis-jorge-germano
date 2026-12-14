@@ -1,9 +1,9 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=24';
-import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=24';
-const APP_V = 24;   // versão: aparece no menu e no quadrinho da raquete
+import { createHeadCam, HFOV } from './headcam.js?v=25';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=25';
+const APP_V = 25;   // versão: aparece no menu e no quadrinho da raquete
 // o Safari pode guardar a página velha: se houver versão nova no site, recarrega sozinho com o número no endereço
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   if (j && +j.v > APP_V && !location.search.includes('v=' + j.v)) location.replace(location.pathname + '?v=' + j.v);
@@ -19,7 +19,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcSize: 0.6, rcGain: 1, rcSmooth: 0.5, rcLift: 0, rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcHide: '0', rcSize: 0.6, rcGain: 1, rcSmooth: 0.5, rcLift: 0, callOut: '1', rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -271,10 +271,36 @@ function noise(d, vol = 0.3) {
   const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800;
   s.buffer = buf; g.gain.value = vol; s.connect(f).connect(g).connect(ac.destination); s.start();
 }
+// ruído curto filtrado (estalos)
+function burst(d, vol, freq, q = 1, delay = 0, dest = null) {
+  if (!ac) return; const n = Math.max(1, Math.floor(ac.sampleRate * d)), buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+  const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  s.buffer = buf; g.gain.value = vol; s.connect(f).connect(g).connect(dest || ac.destination); s.start(ac.currentTime + delay);
+}
+// batida da bola nas cordas: estalo seco e brilhante, o "pong" das cordas, o corpo da bola e um eco curto de quadra.
+// k: força da batida (golpe mais rápido, som mais forte e mais agudo)
+function racketPock(k = 1) {
+  if (!ac) return; k = Math.max(0.5, Math.min(1.4, k));
+  const t = ac.currentTime, out = ac.createGain(); out.gain.value = 0.85 * k; out.connect(ac.destination);
+  const d = ac.createDelay(); d.delayTime.value = 0.075; const fb = ac.createGain(); fb.gain.value = 0.16; out.connect(d); d.connect(fb); fb.connect(ac.destination);
+  burst(0.010, 0.9, 3000 + 600 * k, 0.9, 0, out);   // estalo das cordas
+  burst(0.030, 0.4, 1300, 2.5, 0, out);               // ar e feltro da bola
+  const ping = (f, f2, dur, vol, type) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  };
+  ping(1000 + 150 * k, 850, 0.055, 0.32, 'sine');     // o "pong" das cordas
+  ping(520, 420, 0.085, 0.2, 'triangle');              // corpo da bola
+  ping(170, 115, 0.07, 0.22, 'sine');                  // pancada no cabo
+}
 const sfx = {
   launch: () => tone(260, 0.18, 'triangle', 0.12, 120),
-  hit: () => { noise(0.08, 0.6); tone(190, 0.09, 'triangle', 0.3); },
-  bounce: () => tone(140, 0.05, 'sine', 0.08),
+  hit: (k = 1) => racketPock(k),
+  bounce: () => { burst(0.016, 0.28, 900, 1.4); tone(240, 0.05, 'sine', 0.07, 170); },
+  toss: () => tone(330, 0.12, 'sine', 0.05, 480),
   inn: () => { tone(880, 0.12, 'sine', 0.16); tone(1320, 0.18, 'sine', 0.16, 0, 0.11); },
   out: () => tone(220, 0.35, 'sawtooth', 0.08, 150),
   net: () => tone(110, 0.3, 'square', 0.08),
@@ -827,8 +853,9 @@ function contactPoint(stroke) {
   if (tv && rcOn() && !sens.connected && !demo) return tvPoint(sideSign * 0.5, RC_NY, rcPlaneZ(), new THREE.Vector3());
   return new THREE.Vector3(sh.x + sideSign * 1.0, sh.y - 0.27, z - 0.15);
 }
-function launch(now) {
-  B.stroke = nextStroke(); demoS.mirror = (B.stroke === 'bh') !== (player.side < 0);
+function launch(now, force) {
+  B.serve = 0; B.g = 0;
+  B.stroke = force === 'rnd' ? (Math.random() < 0.5 ? 'fh' : 'bh') : nextStroke(); demoS.mirror = (B.stroke === 'bh') !== (player.side < 0);
   const start = new THREE.Vector3(machine.position.x, 0.62, machine.position.z + 0.5);
   const C = contactPoint(B.stroke); C.x += (Math.random() - 0.5) * 2 * (+cfg.spread || 0.12);
   const total = Math.hypot(C.x - start.x, C.z - start.z);
@@ -851,13 +878,35 @@ function launch(now) {
   ball.visible = shadow.visible = true; sfx.launch(); flashMachine(); drawBoard();
   if (demo) { demoS.phase = 'back'; demoS.t0 = now; }
 }
+// fala o resultado (dentro, fora, rede), menos na demonstração. "silêncio" desliga, "volta a falar" liga
+function callOut(t) { if (!demo && cfg.callOut !== '0') say(t); }
+// toss do saque: a bola sobe na sua frente, um pouco para o lado da raquete, num ponto um pouco diferente a cada vez.
+// Com a raquete pela câmera na TV, ela sobe e desce dentro da tela, devagar, para dar tempo de bater.
+function toss(now) {
+  const s = player.side, r = () => Math.random() - 0.5;
+  let st, top, tUp = 0;
+  if (tv && rcOn() && !sens.connected && !demo) {
+    const zc = rcPlaneZ(), nx = s * 0.15 + r() * 0.24;
+    st = tvPoint(nx, -0.75, zc, new THREE.Vector3()); top = tvPoint(nx + r() * 0.1, 0.45 + r() * 0.2, zc, new THREE.Vector3()); tUp = 0.85;
+  } else {
+    const sh = demo && !sens.connected ? player.shoulder : player.shoulder0, z = tv ? player.shoulder.z : sh.z;
+    st = new THREE.Vector3(sh.x + s * 0.3 + r() * 0.15, sh.y - 0.15, z - 0.5 + r() * 0.2);
+    top = new THREE.Vector3(st.x + r() * 0.1, sh.y + 1.15 + r() * 0.2, st.z - 0.1);
+  }
+  const h = Math.max(0.05, top.y - st.y), g = tUp ? 2 * h / (tUp * tUp) : G, vy = Math.sqrt(2 * g * h), T = vy / g;
+  B.pos.copy(st); B.vel.set((top.x - st.x) / T, vy, (top.z - st.z) / T);
+  B.g = tUp ? g : 0; B.serve = st.x >= -0.05 ? 1 : -1; B.tossY0 = st.y; B.tossHitY = st.y + 0.45 * h;   // só vale bater depois que a bola subiu um pouco
+  B.state = 'in'; B.bounces = 0; B.hit = false; B.stroke = 'fh'; stats.balls++;
+  ball.visible = shadow.visible = true; marker.visible = false; sfx.toss(); drawBoard();
+}
 function result(o, kind, extra = '') {
-  if (o === B) { B.state = 'done'; B.next = performance.now() + 1100; }
+  const sv = !!o.serve;
+  if (o === B) { B.state = 'done'; B.next = performance.now() + 1100; B.g = 0; }
   else { o.state = 'done'; o.until = performance.now() + 1100; }
-  if (kind === 'in') { stats.inn++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); sfx.inn(); showMsg('DENTRO!', '#10b981', extra); }
-  else if (kind === 'net') { stats.net++; stats.streak = 0; sfx.net(); showMsg('REDE', '#ef4444', extra); }
-  else if (kind === 'out') { stats.out++; stats.streak = 0; sfx.out(); showMsg('FORA', '#f97316', extra); }
-  else { stats.miss++; stats.streak = 0; showMsg('PASSOU', '#94a3b8', 'a bola passou da raquete', 1.6); }
+  if (kind === 'in') { stats.inn++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); sfx.inn(); showMsg(sv ? 'SAQUE DENTRO!' : 'DENTRO!', '#10b981', extra); callOut(sv ? 'saque dentro' : 'dentro'); }
+  else if (kind === 'net') { stats.net++; stats.streak = 0; sfx.net(); showMsg(sv ? 'SAQUE NA REDE' : 'REDE', '#ef4444', extra); callOut(sv ? 'saque na rede' : 'rede'); }
+  else if (kind === 'out') { stats.out++; stats.streak = 0; sfx.out(); showMsg(sv ? 'SAQUE FORA' : 'FORA', '#f97316', extra); callOut(extra === 'não passou da rede' ? 'não passou da rede' : (sv ? 'saque fora' : 'fora') + (extra ? ', ' + extra : '')); }
+  else { stats.miss++; stats.streak = 0; showMsg('PASSOU', '#94a3b8', sv ? 'a bola caiu sem você bater' : 'a bola passou da raquete', 1.6); }
   drawBoard();
 }
 const headNow = new THREE.Vector3(), headPrev = new THREE.Vector3(), nNow = new THREE.Vector3(), nPrev = new THREE.Vector3();
@@ -866,7 +915,7 @@ let swingPeak = 0, swingPeakT = 0;
 function stepBall(o, dt, frac) {
   const p = o.pos, v = o.vel, prevZ = p.z;
   if (o.state === 'out') v.addScaledVector(v, -DRAG * v.length() * dt);   // resistência do ar na volta
-  v.y -= G * dt; p.addScaledVector(v, dt);
+  v.y -= (o.g || G) * dt; p.addScaledVector(v, dt);
   // rede
   if (prevZ > 0 && p.z <= 0 && Math.abs(p.x) < 6.4 && p.y < netH(p.x) + BALL_R) {
     p.z = 0.05; v.z = Math.abs(v.z) * 0.15; v.x *= 0.3; v.y = Math.min(v.y, 0);
@@ -876,17 +925,25 @@ function stepBall(o, dt, frac) {
   if (p.y < BALL_R && v.y < 0) {
     p.y = BALL_R; v.y = -v.y * 0.72; v.x *= 0.85; v.z *= 0.85; o.bounces++; if (v.y > 0.6) sfx.bounce();
     if (o.state === 'out' && o.bounces === 1) {
-      const inside = Math.abs(p.x) <= 4.115 + BALL_R && p.z <= 0 && p.z >= -11.885 - BALL_R;
+      let inside, where;
+      if (o.serve) {   // saque: vale a área de saque na diagonal (do lado direito, a área da esquerda do outro lado)
+        const bx = -o.serve * p.x;
+        inside = bx >= -BALL_R && bx <= 4.115 + BALL_R && p.z <= 0 && p.z >= -6.40 - BALL_R;
+        where = inside ? '' : (p.z > 0 ? 'não passou da rede' : p.z < -6.40 - BALL_R ? 'passou da linha de saque' : bx > 4.115 ? 'na lateral' : 'no lado errado');
+      } else {
+        inside = Math.abs(p.x) <= 4.115 + BALL_R && p.z <= 0 && p.z >= -11.885 - BALL_R;
+        where = inside ? (p.z < -6.4 ? 'no fundo' : 'curta') : (p.z > 0 ? 'não passou da rede' : (Math.abs(p.x) > 4.115 ? 'na lateral' : 'no fundo'));
+      }
       marker.position.set(p.x, 0.006, p.z); marker.material.color.set(inside ? 0x10b981 : 0xf97316); marker.visible = true;
-      const where = inside ? (p.z < -6.4 ? 'no fundo' : 'curta') : (p.z > 0 ? 'não passou da rede' : (Math.abs(p.x) > 4.115 ? 'na lateral' : 'no fundo'));
       result(o, inside ? 'in' : 'out', where);
     }
   }
   // raquete
-  if (o === B && B.state === 'in' && !B.hit && racket.visible && v.z > 0) {
+  if (o === B && B.state === 'in' && !B.hit && racket.visible && (B.serve ? p.y > B.tossHitY : v.z > 0)) {
     const hc = tmpV.lerpVectors(headPrev, headNow, frac);
     if (p.distanceTo(hc) < (rcOn() && !sens.connected && !demo ? Math.max(+cfg.assist, 0.35) : +cfg.assist)) hitBall(hc, frac);
   }
+  if (o === B && B.state === 'in' && B.serve && (B.bounces >= 1 || v.y < 0 && p.y < B.tossY0 - 0.25)) result(B, 'miss');
   if (o === B && B.state === 'in' && (p.z > PZ + 4 || B.bounces >= 2 && p.z > PZ)) result(B, 'miss');
   if (o === F && o.state === 'out' && (p.z < -30 || Math.abs(p.x) > 25)) result(F, 'out', 'no fundo');
 }
@@ -903,7 +960,7 @@ function hitBall(hc, frac) {
   let speed = Math.min(out.length(), 45);
   if (out.z > -2) { out.set(0, 3, -8); speed = Math.max(speed, 10); }
   if (help > 0) {
-    const target = new THREE.Vector3(-B.pos.x * 0.25, 0, -8.5);
+    const target = B.serve ? new THREE.Vector3(-B.serve * 2.0, 0, -4.6) : new THREE.Vector3(-B.pos.x * 0.25, 0, -8.5);
     const ideal = ballisticDir(B.pos, target, Math.max(12, Math.min(speed, 32)));
     out.normalize().lerp(ideal, help).normalize(); speed = speed * (1 - help) + ideal.userSpeed * help;
     for (let i = 0; i < 20 && !clearsNet(B.pos, out, speed); i++) {   // nos níveis com ajuda, a bola sempre passa a rede
@@ -912,12 +969,12 @@ function hitBall(hc, frac) {
     }
   }
   // a bola batida segue sozinha; a próxima já pode sair da máquina enquanto ela voa
-  F.pos.copy(B.pos); F.vel.copy(out.normalize().multiplyScalar(speed)); F.state = 'out'; F.bounces = 0;
+  F.pos.copy(B.pos); F.vel.copy(out.normalize().multiplyScalar(speed)); F.state = 'out'; F.bounces = 0; F.serve = B.serve; F.g = 0; B.serve = 0; B.g = 0;
   ball2.visible = shadow2.visible = true; marker.visible = false;
   B.state = 'wait'; B.next = performance.now() + Math.max(700, cfg.interval * 1000 - 2600);
   ball.visible = shadow.visible = false;
   const kmh = Math.round(swingPeak * 3.6); stats.last = kmh; stats.best = Math.max(stats.best, kmh);
-  sfx.hit(); showMsg(`${kmh} km/h`, '#22d3ee', 'velocidade da raquete', 1.2); drawBoard();
+  sfx.hit(0.5 + swingPeak / 25); showMsg(`${kmh} km/h`, '#22d3ee', 'velocidade da raquete', 1.2); drawBoard();
 }
 // direção de saída para chegar no alvo com velocidade s: testa vários ângulos com gravidade e ar, passando a rede com folga
 const DRAG = 0.014;
@@ -1009,8 +1066,13 @@ function showErr(e) {
 function frameBody(now, dt) {
   updateRacket(now, dt);
   if (vr || tv || demo) {
-    if (B.state === 'idle' || (B.state === 'done' && now > B.next)) { B.state = 'wait'; B.next = now + cfg.interval * 1000 - 1100; ball.visible = false; shadow.visible = false; }
-    if (B.state === 'wait' && now > B.next) { if (paused) B.next = now + 500; else launch(now); }
+    if (onDemand) {   // bola só quando você pede ("lançar bola" ou "saque")
+      if (B.state === 'wait' || (B.state === 'done' && now > B.next)) { B.state = 'idle'; ball.visible = false; shadow.visible = false; }
+      if (B.queue && B.state !== 'in') { const q = B.queue; B.queue = null; if (q === 'toss') toss(now); else launch(now, 'rnd'); }
+    } else {
+      if (B.state === 'idle' || (B.state === 'done' && now > B.next)) { B.state = 'wait'; B.next = now + cfg.interval * 1000 - 1100; ball.visible = false; shadow.visible = false; }
+      if (B.state === 'wait' && now > B.next) { if (paused) B.next = now + 500; else launch(now); }
+    }
   }
   const N = 10;
   for (const o of [B, F]) {
@@ -1227,7 +1289,7 @@ const VOICE = [
 // conversa durante o jogo: frases curtas e naturais para a raquete, a bola e a quadra.
 // Se ele não disser de quem é, vale o último assunto ("raquete" e depois só "abaixe").
 let talkSubj = 'quadra';
-const HELP = ['Raquete: abaixe, suba, menor, maior, mais lenta, mais rápida, mais suave', 'Bola: mais rápida, mais devagar', 'Quadra: mais perto, mais longe, maior, menor, suba, abaixe',
+const HELP = ['Jogo: lançar bola, saque (ou toss), automático, silêncio, volta a falar', 'Raquete: abaixe, suba, menor, maior, mais lenta, mais rápida, mais suave', 'Bola: mais rápida, mais devagar', 'Quadra: mais perto, mais longe, maior, menor, suba, abaixe',
   'Está bom: guarda. Está ruim: volta como estava', 'Esconde quadro, mostra quadro, cor, câmera, menu'];
 function talk(t) {
   const has = (re) => re.test(t);
@@ -1248,7 +1310,7 @@ function talk(t) {
     if (tv) stripNote('Voltei: ' + h.label + ' ' + v); else showMsg('Voltei', '#fde68a', h.label + ' ' + v, 2);
     say('voltei ' + h.label.toLowerCase()); return true;
   }
-  const subj = has(/\braquete/) ? 'raquete' : has(/\b(?:bola|saque|lancamento)/) ? 'bola' : has(/\b(?:quadra|imagem|tela|campo)/) ? 'quadra' : null;
+  const subj = has(/\braquete/) ? 'raquete' : has(/\b(?:bola|lancamento)/) ? 'bola' : has(/\b(?:quadra|imagem|tela|campo)/) ? 'quadra' : null;
   if (subj) talkSubj = subj;
   const who = subj || talkSubj;
   const down = has(/\b(?:abaix|desc|baix)/), up = has(/\b(?:sob|sub|suba|levant|alt[ao]|cima|ergu)/);
@@ -1283,6 +1345,23 @@ function talk(t) {
   if (steady && cfg.racketCam === '1') { talkSubj = 'raquete'; adj('rcSmooth', 0.1, 0, 0.9, 'Suavidade', ''); return true; }
   return false;
 }
+// comandos de jogo: lançar bola (forehand ou backhand ao acaso), toss do saque, bolas automáticas, falar ou não o resultado
+let onDemand = false;
+function queuePlay(kind) {
+  if (!(vr || tv || demo)) return;
+  if (tvCal) endCal();
+  const first = !onDemand; onDemand = true; paused = false; B.queue = kind;
+  if (first) showMsg(kind === 'toss' ? 'Saque' : 'Lançar bola', '#22d3ee', 'cada bola sai quando você pedir. Para voltar, diga automático', 3);
+}
+function playCmd(t) {
+  const has = (re) => re.test(t);
+  if (has(/\b(?:automatic\w*|bolas? sozinh\w*|sozinho)/)) { onDemand = false; B.queue = null; paused = false; showMsg('Bolas automáticas', '#10b981', '', 2); say('bolas automáticas'); return true; }
+  if (has(/\b(?:silencio|cala a boca|nao (?:fala|fale)|par[ae] de falar)/)) { cfg.callOut = '0'; saveCfg(); showMsg('Sem falar', '#fde68a', 'diga volta a falar', 2); say('certo, não falo mais o resultado'); return true; }
+  if (has(/\b(?:volta a falar|pode falar|fala (?:dentro|fora|se|o resultado))/)) { cfg.callOut = '1'; saveCfg(); say('certo, vou falar dentro e fora'); return true; }
+  if (has(/\b(?:toss\w*|tos|tosse|tosso|tose|saque|sacar|saca|saco|servir|servico)\b|\b(?:joga|jogar|lanca|lancar|lance|bola) (?:a bola )?(?:pra|para) cima/) && !has(/\b(?:mais|menos) (?:rapid|devagar|lent)/)) { queuePlay('toss'); return true; }
+  if (has(/\b(?:lanc\w*|jog(?:a|e|ar)|mand(?:a|e|ar)|solt(?:a|e|ar)|tac(?:a|ar))(?: a| uma| outra| mais uma)? bolas?\b|\b(?:outra|mais uma|nova|proxima) bola\b|^(?:lanc\w*|uma bola|bola|outra|mais uma|proxima)$/) && !has(/\b(?:mais|menos) (?:rapid|devagar|lent)/)) { queuePlay('ball'); return true; }
+  return false;
+}
 function voiceCmd(text) {
   const t = norm(text);
   if (rc.step) {   // gravando a cor da raquete: gravar, pular e menu
@@ -1297,6 +1376,7 @@ function voiceCmd(text) {
     if (/\b(?:menu|sair)/.test(t)) { exitAny(); return true; }
     return false;
   }
+  if ((vr || tv || demo) && playCmd(t)) return true;
   if (talk(t)) return true;
   for (const [re, fn] of (tv ? TVVOICE.concat(VOICE) : VOICE)) if (new RegExp('\\b(?:' + re.source + ')').test(t)) { fn(); return true; }   // só no começo da palavra
   return false;
@@ -1414,6 +1494,8 @@ $('btTV').onclick = enterTV;
 $('rcBox').addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); rcToggle(); });
 $('btFace').onclick = () => { if (face.cam && face.cam.running) { stopFace(); $('btFace').textContent = 'Testar a câmera da frente'; } else { startFace(); $('btFace').textContent = 'Desligar a câmera da frente'; } };
 $('tvRecenter').onclick = (e) => { e.stopPropagation(); recenterAll(); };
+if ($('tvLaunch')) $('tvLaunch').onclick = (e) => { e.stopPropagation(); queuePlay('ball'); };
+if ($('tvToss')) $('tvToss').onclick = (e) => { e.stopPropagation(); queuePlay('toss'); };
 $('tvMenu').onclick = (e) => { e.stopPropagation(); exitAny(); };
 $('micpill').onclick = (e) => { e.stopPropagation(); if (cfg.voice !== '1') { cfg.voice = '1'; syncUI(); saveCfg(); } if (voiceOn) { try { rec.stop(); } catch (x) {} } else startVoice(); };
 $('tvAdjust').onclick = (e) => { e.stopPropagation(); if (tvCal) endCal(); else startCal(); };
@@ -1426,4 +1508,4 @@ $('btDemoTV').onclick = () => {
 };
 
 // para testes
-window.__tvr = { get hudStatus() { return hudStatus; }, headNow, camera, tvPoint, rcScale, rcPlaneZ, RC_NY, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { get hudStatus() { return hudStatus; }, headNow, camera, tvPoint, rcScale, rcPlaneZ, RC_NY, rcDraw, rc, rcDetect, rcOn, colorStart, get camGuide() { return camGuide; }, guideStart, guideTick, voiceCmd, F, camera, player, nat, trip, onTripod, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, enterTV, exitTV, tvScreen, get tv() { return tv; }, get tvCal() { return tvCal; }, face, faceFeed, faceCalibrate, R, racket, recenterAll, launch: () => launch(performance.now()), toss: () => toss(performance.now()), queuePlay, playCmd, get onDemand() { return onDemand; }, set onDemand(v) { onDemand = v; }, result, setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

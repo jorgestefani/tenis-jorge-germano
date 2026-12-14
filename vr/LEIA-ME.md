@@ -130,6 +130,15 @@ No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x)
 10. A raquete é desenhada no lugar da quadra onde a bola chega e nunca sai da tela. A TV inteira, de um lado ao outro, equivale a uns 1,8 m de movimento da sua raquete.
 11. Durante o jogo, fale frases curtas. Diga primeiro de quem é ("raquete", "bola" ou "quadra") e depois o que mudar: "abaixe", "suba", "menor", "maior", "mais devagar", "mais rápido", "mais suave". Depois de dizer "raquete" uma vez, pode falar só "abaixe" ou "mais devagar" que vale para a raquete. "Está bom" guarda tudo. "Está ruim" volta o último ajuste. "O que posso falar" mostra a lista na tela.
 
+### Lançar bola e saque, pela voz (versão 25)
+1. Diga "lançar bola" (ou "lança", "joga bola", "outra bola"). A máquina lança uma bola, para forehand ou backhand, ao acaso. Repita quantas vezes quiser. Se pedir com uma bola ainda no ar, a próxima sai logo depois.
+2. Depois do primeiro pedido, as bolas só saem quando você pede. Para voltar às bolas automáticas, diga "automático".
+3. Diga "saque", "toss" ou "realizar o toss". A bola sobe na sua frente, um pouco para o lado da raquete, num ponto um pouco diferente a cada vez. Com a raquete pela câmera na TV, ela sobe e desce devagar, dentro da tela, para dar tempo de bater. Vale bater depois que ela subiu um pouco.
+4. Quando a raquete pega a bola, toca um som de batida parecido com o de verdade (mais forte quanto mais rápido o golpe).
+5. O app fala onde a bola caiu: "dentro", "fora, no fundo", "fora, na lateral", "rede". No saque, vale a área de saque na diagonal: "saque dentro", "saque fora, passou da linha de saque", "saque fora, no lado errado".
+6. "Silêncio" para de falar o resultado. "Volta a falar" liga de novo.
+7. Na barra de baixo da TV também há os botões "Lançar bola" e "Saque".
+
 ### Quando você pula ou se abaixa
 
 No menu, "Quando você pula ou se abaixa": "Como num jogo" (padrão) leva a vista junto, e a quadra desce na tela quando você pula; "Como uma janela de verdade" é o jeito antigo, em que a quadra sobe; "A altura não muda" ignora a altura.
