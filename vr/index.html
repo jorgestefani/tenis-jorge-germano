@@ -90,6 +90,11 @@ button:disabled{opacity:.45}
   </div>
 </div>
 
+<script>
+  // mostra na tela se a página não conseguir abrir (por exemplo, sem 3D no navegador)
+  window.addEventListener('error', function (e) { var t = document.getElementById('btTxt'); if (t) t.textContent = 'Erro: ' + (e.message || e); });
+  window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) t.textContent = 'A página não abriu o 3D neste navegador.'; }, 2000); });
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
