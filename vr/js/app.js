@@ -1,9 +1,9 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=20';
-import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=20';
-const APP_V = 20;   // versão: aparece no menu e no quadrinho da raquete
+import { createHeadCam, HFOV } from './headcam.js?v=21';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=21';
+const APP_V = 21;   // versão: aparece no menu e no quadrinho da raquete
 // o Safari pode guardar a página velha: se houver versão nova no site, recarrega sozinho com o número no endereço
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   if (j && +j.v > APP_V && !location.search.includes('v=' + j.v)) location.replace(location.pathname + '?v=' + j.v);
@@ -422,7 +422,7 @@ function camToRoom(a, b, c) {
   return new THREE.Vector3(-k * a, k * (b * co + c * si), k * (-b * si + c * co));
 }
 function rcDetect() {
-  const on = tv && cfg.racketCam === '1' && face.cam && face.cam.running;
+  const on = tv && (cfg.racketCam === '1' || !!rc.step) && face.cam && face.cam.running;
   rcBox(on && !camGuide);
   if (!on) return;
   const v = face.cam.video; if (!v || !v.videoWidth) { rcSay('Raquete: câmera ainda ligando'); return; }
@@ -507,9 +507,12 @@ function rcPose(now) {
 function colorStart() {
   if (!tv || !(face.cam && face.cam.running)) { say('Ligue a câmera da frente primeiro'); return; }
   tvCal = false; calButtons(false); paused = true; hudMsg.until = 0; $('tvbar').style.display = 'none';
+  // gravar a cor da raquete já liga a raquete de verdade (no menu: "Raquete no modo TV")
+  if (cfg.racketCam !== '1') { cfg.racketCam = '1'; saveCfg(); syncUI(); }
   rc.step = { okSince: 0, h: null, lastSay: 0, t0: performance.now(), cand: null, done: false };
+  $('cgDot').style.display = 'none';
   const g = $('camguide'); g.style.display = 'flex'; g.className = 'color';
-  $('cgTitle').textContent = 'Cor da raquete'; $('cgOk').textContent = 'Gravar esta cor';
+  $('cgTitle').textContent = 'Cor da raquete (versão ' + APP_V + ')'; $('cgOk').textContent = 'Gravar esta cor';
   $('cgTxt').textContent = 'Do seu lugar, mostre a raquete para o iPhone e segure parada uns 2 segundos.';
   const v = face.cam.video, box = $('cgVid'); if (v && box && !box.contains(v)) box.insertBefore(v, box.firstChild);
   say('Mostre a raquete para o iPhone e segure parada.');
