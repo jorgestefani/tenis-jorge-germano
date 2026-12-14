@@ -15,39 +15,44 @@ const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 36
 
 // pixels: RGBA de W x H. color: { h, s, v }. Devolve { ok, nx, ny, n }
 export function findColor(px, w, h, color) {
-  const minS = Math.max(0.28, color.s * 0.55), minV = Math.max(0.18, color.v * 0.4), tol = 20;
-  let sx = 0, sy = 0, n = 0;
+  const minS = Math.max(0.2, color.s * 0.45), minV = Math.max(0.12, color.v * 0.3), tol = 25;
+  let sx = 0, sy = 0, n = 0, weak = 0;
   const hit = new Uint8Array(w * h);
   for (let i = 0, k = 0; k < w * h; i += 4, k++) {
     const [hh, ss, vv] = rgb2hsv(px[i], px[i + 1], px[i + 2]);
-    if (ss >= minS && vv >= minV && hueDiff(hh, color.h) <= tol) { hit[k] = 1; sx += k % w; sy += (k / w) | 0; n++; }
+    if (hueDiff(hh, color.h) > tol || ss < 0.1) continue;
+    if (ss >= minS && vv >= minV) { hit[k] = 1; sx += k % w; sy += (k / w) | 0; n++; } else weak++;   // weak: cor parecida, mas fraca ou escura
   }
-  if (n < 4) return { ok: 0, n };
+  if (n < 4) return { ok: 0, n, weak, hit };
   // segunda passada: só os pontos perto do primeiro centro (tira outras coisas da mesma cor longe dali)
   let cx = sx / n, cy = sy / n; const R = Math.max(10, w * 0.12);
   for (let it = 0; it < 2; it++) {
     let tx = 0, ty = 0, m = 0;
     for (let k = 0; k < w * h; k++) if (hit[k]) { const x = k % w, y = (k / w) | 0; if (Math.abs(x - cx) < R && Math.abs(y - cy) < R) { tx += x; ty += y; m++; } }
-    if (m < 4) return { ok: 0, n };
+    if (m < 4) return { ok: 0, n, weak, hit };
     cx = tx / m; cy = ty / m; n = m;
   }
-  return { ok: 1, nx: (cx + 0.5) / w, ny: (cy + 0.5) / h, n };
+  return { ok: 1, nx: (cx + 0.5) / w, ny: (cy + 0.5) / h, n, weak, hit };
 }
 
-// cor no centro da imagem (para gravar a cor da fita): mediana dos pontos bem coloridos
+// cor no centro da imagem (para gravar a cor da raquete): mediana dos pontos bem coloridos.
+// Devolve { h, s, v } ou null; em info fica o que viu (quanto do círculo é colorido e se a cor é uma só)
+export const sampleInfo = { frac: 0, R: 0, h: 0, s: 0 };
 export function sampleCenter(px, w, h, rFrac = 0.06) {
   const r = Math.max(3, Math.round(w * rFrac)), cx = w >> 1, cy = h >> 1, hs = [], ss = [], vs = [];
   let tot = 0;
   for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
     const i = (y * w + x) * 4; tot++;
     const [hh, s2, v2] = rgb2hsv(px[i], px[i + 1], px[i + 2]);
-    if (s2 > 0.35 && v2 > 0.25) { hs.push(hh); ss.push(s2); vs.push(v2); }
+    if (s2 > 0.25 && v2 > 0.15) { hs.push(hh); ss.push(s2); vs.push(v2); }
   }
-  if (hs.length < tot * 0.45) return null;
+  sampleInfo.frac = hs.length / tot; sampleInfo.R = 0;
+  if (hs.length < tot * 0.35) return null;
   // média circular do matiz e quanto varia
   let c = 0, s = 0; for (const a of hs) { c += Math.cos(a * Math.PI / 180); s += Math.sin(a * Math.PI / 180); }
   const R = Math.hypot(c, s) / hs.length; let h0 = Math.atan2(s, c) * 180 / Math.PI; if (h0 < 0) h0 += 360;
-  if (R < 0.93) return null;   // cores misturadas: não é uma fita só
+  sampleInfo.R = R; sampleInfo.h = h0;
+  if (R < 0.85) return null;   // cores misturadas: não é uma cor só
   const med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
   return { h: h0, s: med(ss), v: med(vs) };
 }

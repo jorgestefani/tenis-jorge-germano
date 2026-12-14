@@ -93,7 +93,7 @@ export function createHeadCam({ onPos, onStatus, flip }) {
     });
   }
   return {
-    get running() { return st.running; }, get hz() { return st.hz; }, get mode() { return st.mode; }, get video() { return st.video; },
+    get running() { return st.running; }, get hz() { return st.hz; }, get mode() { return st.mode; }, get video() { return st.video; }, get rot() { return st.rot; },
     async start() {
       if (st.running) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador não abre a câmera.', 'bad'); return false; }
