@@ -1,8 +1,8 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam, HFOV } from './headcam.js?v=18';
-import { createRacketCam, findColor, autoColor, colorName } from './racketcam.js?v=18';
+import { createHeadCam, HFOV } from './headcam.js?v=19';
+import { createRacketCam, findColor, autoColor, colorName, diag } from './racketcam.js?v=19';
 
 const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
 const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
@@ -14,7 +14,7 @@ const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', racketCam: '0', rcH: null, rcS: null, rcV: null, track: 'frente', faceFlip: '0', v: 2 };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', spread: '0.12', tripod: 'front', depth: '1', tvIn: 85, tvDist: 2.5, tvH: 1.5, tvRef: 'centro', tvView: 4, tvZoom: 1, tvLift: 0, tvWalk: '5', tvSide: 0.5, tvScale: 'treino', tvVert: 'jogo', racketCam: '0', rcH: null, rcS: null, rcV: null, rcC: null, track: 'frente', faceFlip: '0', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
 if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
@@ -52,6 +52,7 @@ bindCfg('cfgTvView', 'tvView', m2);
 bindCfg('cfgTvZoom', 'tvZoom', (v) => (+v).toFixed(2).replace('.', ',') + '×');
 bindCfg('cfgTvLift', 'tvLift', m2);
 bindCfg('cfgTvScale', 'tvScale', (v) => v, false);
+bindCfg('cfgTvVert', 'tvVert', (v) => v, false);
 bindCfg('cfgRacketCam', 'racketCam', (v) => v, false);
 bindCfg('cfgTvSide', 'tvSide', (v) => Math.round(+v * 100) + '%');
 bindCfg('cfgTvWalk', 'tvWalk', (v) => v, false);
@@ -294,7 +295,7 @@ function updatePlayer() {
 // ---------------------------------------------------------------- app do iPhone (câmera mede a posição; Bluetooth pelo app)
 const NATIVE = !!window.__nativeApp;
 const nat = { q: null, p: new THREE.Vector3(), p0: null, track: '', pkts: 0 };
-let tvWalkZ = 0;   // modo TV: quanto você andou na quadra para a frente (negativo) ou para trás
+let tvWalkZ = 0, tvWalkY = 0;   // modo TV: quanto você andou na quadra para a frente (negativo) ou para trás
 const bodyOff = new THREE.Vector3();   // quanto o corpo andou desde o recentrar (já virado para a quadra)
 window.__native = {
   frame(px, py, pz, qx, qy, qz, qw, pkts, track) {
@@ -425,12 +426,13 @@ function rcDetect() {
   const px = rc.cam.grab(v); if (!px) { rcSay('Raquete: não consegui ler a câmera'); return; }
   if (rc.step) { colorTick(px, now); return; }
   if (cfg.rcH == null) { rcDraw(px, null); rcSay('Raquete: cor não gravada. Diga "cor" ou toque em Cor da raquete'); return; }
-  const r = findColor(px, rc.cam.W, rc.cam.H, { h: +cfg.rcH, s: +cfg.rcS, v: +cfg.rcV });
+  const r = findColor(px, rc.cam.W, rc.cam.H, { h: +cfg.rcH, s: +cfg.rcS, v: +cfg.rcV, c: cfg.rcC == null ? null : +cfg.rcC });
   rc.found = !!r.ok; rc.last = r;
   rcDraw(px, r);
   const pct = Math.round(r.n / (rc.cam.W * rc.cam.H) * 1000) / 10;
   // o rosto pode sumir atrás da raquete: usa o último que viu (até 3 s)
   const m = face.raw && face.raw.ok ? face.raw : (face.good && now - face.goodT < 3000 ? face.good : null);
+  if (now - (rc.diagT || 0) > 500) { rc.diagT = now; autoColor(px, rc.cam.W, rc.cam.H); rcDiag(r); }
   if (!r.ok) { rcSay(r.weak > 30 ? 'Raquete: vejo a cor, mas fraca. Acenda mais luz' : 'Raquete: não achada'); return; }
   if (!m) { rcSay('Raquete achada (' + pct + '%), mas não vejo seu rosto'); return; }
   rcSay('Raquete achada (' + pct + '% da imagem)');
@@ -447,6 +449,17 @@ function rcDetect() {
   const gap = (now - rc.seenT) / 1000;
   if (rc.seenT && gap < 0.2 && gap > 0.005) rc.vel.subVectors(w, rc.world).divideScalar(gap).multiplyScalar(0.7).add(rc.vel.multiplyScalar(0.3)); else rc.vel.set(0, 0, 0);
   rc.world.copy(w); rc.seenT = now;
+}
+// números do que a câmera vê, para o Jorge mandar uma foto e a gente saber o motivo
+function rcDiag(r) {
+  const e = $('rcNum'); if (!e) return;
+  const v = face.cam && face.cam.video, c = diag.center, b = diag.best, f = (x) => Math.round(x * 100);
+  let t = 'vídeo ' + (v ? v.videoWidth + 'x' + v.videoHeight : '?') + ' | brilho médio ' + f(diag.meanV) + '%';
+  if (c) t += '\ncentro: matiz ' + Math.round(c.h) + ' sat ' + f(c.s) + ' bri ' + f(c.v);
+  t += '\nmais viva ' + f(diag.maxC) + ' limite ' + f(diag.thr);
+  if (b) t += '\nmaior pedaço: ' + colorName(b.h) + ' ' + Math.round(b.h) + ', ' + Math.round(b.frac * 1000) / 10 + '%';
+  if (cfg.rcH != null) t += '\ngravada: matiz ' + cfg.rcH + (r ? ' | achados ' + r.n + ' fracos ' + r.weak : '');
+  if (e.textContent !== t) e.textContent = t;
 }
 // quadrinho no canto: o que a câmera vê, com a cor da raquete pintada de amarelo
 let rcImg = null;
@@ -505,7 +518,7 @@ function colorEnd(ok) {
 // grava a cor achada e mostra a confirmação na tela por 2,5 s
 function colorSave(c) {
   const st = rc.step; if (!st || st.done) return;
-  cfg.rcH = Math.round(c.h); cfg.rcS = Math.round(c.s * 100) / 100; cfg.rcV = Math.round(c.v * 100) / 100;
+  cfg.rcH = Math.round(c.h); cfg.rcS = Math.round(c.s * 100) / 100; cfg.rcV = Math.round(c.v * 100) / 100; cfg.rcC = Math.round(c.c * 1000) / 1000;
   saveCfg(); saved = JSON.stringify(cfg); st.done = true; sfx.ok();
   const nome = colorName(c.h);
   $('cgTitle').textContent = 'Cor gravada: ' + nome; $('cgTxt').textContent = 'Pronto! A raquete ' + nome + ' fica marcada de amarelo no quadrinho do canto.';
@@ -522,6 +535,7 @@ function colorTick(px, now) {
   st.h = c ? c.h : null; st.cand = c;
   if (c) { rcSay('Achei ' + colorName(c.h) + ' (' + Math.round(c.frac * 1000) / 10 + '% da imagem)'); $('cgTxt').textContent = 'Achei ' + colorName(c.h) + '. Segure parado…'; }
   else { rcSay('Ainda não vejo uma cor viva'); $('cgTxt').textContent = 'Do seu lugar, mostre a raquete para o iPhone e segure parada uns 2 segundos. Ainda não vejo uma cor viva.'; }
+  rcDiag();
   if (st.okSince && now - st.okSince > 1500) { colorSave(c); return; }
   if (!c && now - st.lastSay > 9000 && now - st.t0 > 5000) { say('Ainda não vejo a raquete. Mostre a parte colorida para o iPhone.'); st.lastSay = now; }
 }
@@ -951,8 +965,11 @@ function frameBody(now, dt) {
       const real = cfg.tvScale === 'real';   // escala real: 1 m seu = 1 m na quadra, para a frente e para os lados
       bodyOff.z = Math.max(1.5 - PZ, Math.min(5, bodyOff.z * (cfg.depth === '0' ? 0 : real ? 1 : (+cfg.tvWalk || 0))));   // da rede até perto do alambrado
       bodyOff.x *= real ? 1 : cfg.tvSide == null ? 0.5 : +cfg.tvSide;   // para os lados: quanto a quadra acompanha o passo (1 = janela de verdade)
+      if (cfg.tvVert === '0') bodyOff.y = 0;
     } else if (!trip.connected) bodyOff.set(0, 0, 0);
     tvWalkZ = bodyOff.z;
+    // altura: "jogo" leva a janela junto (pulou, vê a quadra de mais alto e ela desce na tela); "janela" é a janela de verdade
+    tvWalkY = cfg.tvVert === 'janela' ? 0 : bodyOff.y;
     camera.position.copy(player.eye).add(bodyOff); camera.position.z += +cfg.tvView || 0;
     player.shoulder.copy(player.shoulder0).add(bodyOff);
   } else {
@@ -1018,7 +1035,7 @@ function tvScreen(W, H, real) {
   const y = cfg.tvRef === 'base' ? +cfg.tvH + th / 2 : +cfg.tvH;
   if (real) return { w, h, x: 0, y, z: PZ - (+cfg.tvDist || 2.5) };
   // ajustes de gosto: "maior" põe a janela mais longe do olho; "mais alto" desce a janela (a quadra sobe na tela)
-  return { w, h, x: 0, y: y - (+cfg.tvLift || 0), z: PZ + tvWalkZ + (+cfg.tvView || 0) - (+cfg.tvDist || 2.5) * (+cfg.tvZoom || 1) };
+  return { w, h, x: 0, y: y - (+cfg.tvLift || 0) + tvWalkY, z: PZ + tvWalkZ + (+cfg.tvView || 0) - (+cfg.tvDist || 2.5) * (+cfg.tvZoom || 1) };
 }
 // projeção fora do centro: o olho olha pela tela como por uma janela
 function tvProjection(W, H) {

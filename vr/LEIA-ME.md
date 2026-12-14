@@ -124,3 +124,8 @@ No menu, "Escala do seu passo na quadra": "Treino" usa os ajustes de frente (5x)
 4. Entre no modo TV. Depois do guia da câmera, o app pede a cor: do seu lugar, mostre a raquete para o iPhone e segure parada uns 2 segundos. O app acha sozinho a cor viva maior da imagem, fala "Cor da raquete gravada, azul" e mostra na tela. Se demorar, diga "pronto" ou toque em "Gravar esta cor". Para gravar de novo, diga "cor" ou toque em "Cor da raquete". Roupa e sofá escuros, mesmo azuis, não atrapalham.
 5. Jogue: quando a raquete passa onde a bola está, toca a batida e conta acerto. A câmera vê bem o movimento para os lados e para cima, e pouco o para a frente; por isso o app dá sempre um golpe para a frente com força mínima. Comece com golpes mais lentos (golpe muito rápido pode borrar na câmera).
 6. No canto de baixo, à esquerda, aparece um quadrinho com o que a câmera vê: a cor da raquete fica pintada de amarelo e um círculo azul-claro marca onde o app acha a raquete. Embaixo vem o aviso: "Raquete achada (x% da imagem)", "não achada", "vejo a cor, mas fraca" (precisa de mais luz) ou "cor não gravada".
+7. Embaixo do quadrinho aparecem números amarelos (tamanho do vídeo, brilho médio, cor do centro, a cor viva mais forte e o maior pedaço achado). Se a raquete não for achada, mande uma foto da TV com esses números.
+
+### Quando você pula ou se abaixa
+
+No menu, "Quando você pula ou se abaixa": "Como num jogo" (padrão) leva a vista junto, e a quadra desce na tela quando você pula; "Como uma janela de verdade" é o jeito antigo, em que a quadra sobe; "A altura não muda" ignora a altura.
