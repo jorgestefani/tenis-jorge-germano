@@ -8,19 +8,23 @@ const $ = (id) => document.getElementById(id);
 const DEG = Math.PI / 180;
 const G = 9.81, BALL_R = 0.033;
 const PZ = 12.5;            // jogador logo atrás da linha de base (z positivo), olhando para -Z
-const PX_PER_MM = 6.4;      // pontos de tela por mm no iPhone (aprox.)
+const PX_PER_MM = 6.04;     // pontos de tela por mm (iPhone Pro Max: 460 ppi / 3)
 const Y = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------- ajustes
-const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 80, auto: '1', rot: 'auto' };
+const DEF = { hand: 'D', height: 177, side: 'fh', speed: 60, interval: 3.5, assist: '0.3', ipd: 63, fov: 95, auto: '1', rot: 'auto', eye: 58, voice: '1', v: 2 };
 const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('tvr_cfg') || '{}'));
+if (cfg.v !== 2) { cfg.fov = DEF.fov; cfg.ipd = DEF.ipd; cfg.eye = DEF.eye; cfg.v = 2; }   // ajustes novos do óculos
 const saveCfg = () => localStorage.setItem('tvr_cfg', JSON.stringify(cfg));
+const cfgUI = [];
+function syncUI() { for (const u of cfgUI) { u.el.value = cfg[u.key]; if (u.out) u.out.textContent = u.fmt(cfg[u.key]); } }
 function bindCfg(id, key, fmt, num = true) {
   const el = $(id), out = $('v' + key[0].toUpperCase() + key.slice(1));
   el.value = cfg[key];
   const upd = () => { cfg[key] = num && el.type === 'range' ? +el.value : el.value; if (out) out.textContent = fmt(cfg[key]); saveCfg(); onCfg(); };
   el.addEventListener('input', upd); el.addEventListener('change', upd);
   if (out) out.textContent = fmt(cfg[key]);
+  cfgUI.push({ el, key, out, fmt });
 }
 bindCfg('cfgHand', 'hand', (v) => v, false);
 bindCfg('cfgHeight', 'height', (v) => (v / 100).toFixed(2).replace('.', ',') + ' m');
@@ -32,6 +36,8 @@ bindCfg('cfgIpd', 'ipd', (v) => v + ' mm');
 bindCfg('cfgFov', 'fov', (v) => v + '°');
 bindCfg('cfgAuto', 'auto', (v) => v, false);
 bindCfg('cfgRot', 'rot', (v) => v, false);
+bindCfg('cfgEye', 'eye', (v) => v + ' mm');
+bindCfg('cfgVoice', 'voice', (v) => v, false);
 function onCfg() { camera.fov = cfg.fov; updatePlayer(); }
 
 // ---------------------------------------------------------------- cena
@@ -136,11 +142,19 @@ const machine = new THREE.Group();
   machine.position.set(0, 0, -12.6); scene.add(machine);
 }
 
+// luz na boca da máquina quando ela lança
+const machineLight = new THREE.PointLight(0xfff3a0, 0, 6); machineLight.position.set(0, 0.8, -12.0); scene.add(machineLight);
+let flashT = 0; const flashMachine = () => { flashT = 0.5; };
 // bola, sombra e marcador
-const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 18, 12), new THREE.MeshLambertMaterial({ color: 0xd9f43a, emissive: 0x2a3300 }));
-ball.visible = false; scene.add(ball);
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
-shadow.rotation.x = -Math.PI / 2; shadow.visible = false; scene.add(shadow);
+function makeBall() {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 18, 12), new THREE.MeshLambertMaterial({ color: 0xe6ff3a, emissive: 0x6b7a00 }));
+  m.visible = false; scene.add(m);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.visible = false; scene.add(sh);
+  return [m, sh];
+}
+const [ball, shadow] = makeBall();     // bola que vem
+const [ball2, shadow2] = makeBall();   // bola que volta depois da batida
 const marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 24), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, depthWrite: false }));
 marker.rotation.x = -Math.PI / 2; marker.visible = false; scene.add(marker);
 
@@ -419,7 +433,8 @@ function demoPose(now, out) {
 const SWING_CONTACT = 0.437; // fração do golpe em que a raquete passa de lado (contato)
 
 // ---------------------------------------------------------------- bola
-const B = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), state: 'idle', bounces: 0, next: 0, hit: false, stroke: 'fh', alt: 0 };
+const B = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), state: 'idle', bounces: 0, next: 0, hit: false, stroke: 'fh', alt: 0, mesh: ball, sh: shadow };
+const F = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), state: 'idle', bounces: 0, mesh: ball2, sh: shadow2 };
 function nextStroke() {
   if (cfg.side === 'alt') return (B.alt++ % 2) ? 'bh' : 'fh';
   if (cfg.side === 'rnd') return Math.random() < 0.5 ? 'fh' : 'bh';
@@ -447,11 +462,12 @@ function launch(now) {
   const dir = new THREE.Vector3(C.x - start.x, 0, C.z - start.z).normalize();
   B.pos.copy(start); B.vel.set(dir.x * vh, best.vy0, dir.z * vh);
   B.state = 'in'; B.bounces = 0; B.hit = false; stats.balls++;
-  ball.visible = shadow.visible = true; marker.visible = false; sfx.launch(); drawBoard();
+  ball.visible = shadow.visible = true; sfx.launch(); flashMachine(); drawBoard();
   if (demo) { demoS.phase = 'back'; demoS.t0 = now; }
 }
-function result(kind, extra = '') {
-  B.state = 'done'; B.next = performance.now() + 1100;
+function result(o, kind, extra = '') {
+  if (o === B) { B.state = 'done'; B.next = performance.now() + 1100; }
+  else { o.state = 'done'; o.until = performance.now() + 1100; }
   if (kind === 'in') { stats.inn++; stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); sfx.inn(); showMsg('DENTRO!', '#10b981', extra); }
   else if (kind === 'net') { stats.net++; stats.streak = 0; sfx.net(); showMsg('REDE', '#ef4444', extra); }
   else if (kind === 'out') { stats.out++; stats.streak = 0; sfx.out(); showMsg('FORA', '#f97316', extra); }
@@ -461,31 +477,32 @@ function result(kind, extra = '') {
 const headNow = new THREE.Vector3(), headPrev = new THREE.Vector3(), nNow = new THREE.Vector3(), nPrev = new THREE.Vector3();
 const vHead = new THREE.Vector3(), tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 let swingPeak = 0, swingPeakT = 0;
-function stepBall(dt, frac) {
-  const p = B.pos, v = B.vel, prevZ = p.z;
-  if (B.state === 'out') v.addScaledVector(v, -DRAG * v.length() * dt);   // resistência do ar na volta
+function stepBall(o, dt, frac) {
+  const p = o.pos, v = o.vel, prevZ = p.z;
+  if (o.state === 'out') v.addScaledVector(v, -DRAG * v.length() * dt);   // resistência do ar na volta
   v.y -= G * dt; p.addScaledVector(v, dt);
   // rede
   if (prevZ > 0 && p.z <= 0 && Math.abs(p.x) < 6.4 && p.y < netH(p.x) + BALL_R) {
     p.z = 0.05; v.z = Math.abs(v.z) * 0.15; v.x *= 0.3; v.y = Math.min(v.y, 0);
-    if (B.state === 'out') result('net'); return;
+    if (o.state === 'out') result(o, 'net'); return;
   }
   // chão
   if (p.y < BALL_R && v.y < 0) {
-    p.y = BALL_R; v.y = -v.y * 0.72; v.x *= 0.85; v.z *= 0.85; B.bounces++; if (v.y > 0.6) sfx.bounce();
-    if (B.state === 'out' && B.bounces === 1) {
+    p.y = BALL_R; v.y = -v.y * 0.72; v.x *= 0.85; v.z *= 0.85; o.bounces++; if (v.y > 0.6) sfx.bounce();
+    if (o.state === 'out' && o.bounces === 1) {
       const inside = Math.abs(p.x) <= 4.115 + BALL_R && p.z <= 0 && p.z >= -11.885 - BALL_R;
       marker.position.set(p.x, 0.006, p.z); marker.material.color.set(inside ? 0x10b981 : 0xf97316); marker.visible = true;
       const where = inside ? (p.z < -6.4 ? 'no fundo' : 'curta') : (p.z > 0 ? 'não passou da rede' : (Math.abs(p.x) > 4.115 ? 'na lateral' : 'no fundo'));
-      result(inside ? 'in' : 'out', where);
+      result(o, inside ? 'in' : 'out', where);
     }
   }
   // raquete
-  if (B.state === 'in' && !B.hit && racket.visible && v.z > 0) {
+  if (o === B && B.state === 'in' && !B.hit && racket.visible && v.z > 0) {
     const hc = tmpV.lerpVectors(headPrev, headNow, frac);
     if (p.distanceTo(hc) < +cfg.assist) hitBall(hc, frac);
   }
-  if (B.state === 'in' && (p.z > PZ + 4 || B.bounces >= 2 && p.z > PZ)) result('miss');
+  if (o === B && B.state === 'in' && (p.z > PZ + 4 || B.bounces >= 2 && p.z > PZ)) result(B, 'miss');
+  if (o === F && o.state === 'out' && (p.z < -30 || Math.abs(p.x) > 25)) result(F, 'out', 'no fundo');
 }
 function hitBall(hc, frac) {
   B.hit = true; stats.hits++;
@@ -508,7 +525,11 @@ function hitBall(hc, frac) {
       out.set(out.x / hl * Math.cos(a), Math.sin(a), out.z / hl * Math.cos(a));
     }
   }
-  B.vel.copy(out.normalize().multiplyScalar(speed)); B.state = 'out'; B.bounces = 0;
+  // a bola batida segue sozinha; a próxima já pode sair da máquina enquanto ela voa
+  F.pos.copy(B.pos); F.vel.copy(out.normalize().multiplyScalar(speed)); F.state = 'out'; F.bounces = 0;
+  ball2.visible = shadow2.visible = true; marker.visible = false;
+  B.state = 'wait'; B.next = performance.now() + Math.max(700, cfg.interval * 1000 - 2600);
+  ball.visible = shadow.visible = false;
   const kmh = Math.round(swingPeak * 3.6); stats.last = kmh; stats.best = Math.max(stats.best, kmh);
   sfx.hit(); showMsg(`${kmh} km/h`, '#22d3ee', 'velocidade da raquete', 1.2); drawBoard();
 }
@@ -600,12 +621,19 @@ function frameBody(now, dt) {
   updateRacket(now, dt);
   if (vr || demo) {
     if (B.state === 'idle' || (B.state === 'done' && now > B.next)) { B.state = 'wait'; B.next = now + cfg.interval * 1000 - 1100; ball.visible = false; shadow.visible = false; }
-    if (B.state === 'wait' && now > B.next) launch(now);
+    if (B.state === 'wait' && now > B.next) { if (paused) B.next = now + 500; else launch(now); }
   }
-  if (B.state === 'in' || B.state === 'out' || B.state === 'done') {
-    const N = 10; for (let i = 1; i <= N; i++) stepBall(dt / N, i / N);
-    ball.position.copy(B.pos); shadow.position.set(B.pos.x, 0.003, B.pos.z);
+  const N = 10;
+  for (const o of [B, F]) {
+    if (o.state === 'in' || o.state === 'out' || o.state === 'done') {
+      for (let i = 1; i <= N; i++) stepBall(o, dt / N, i / N);
+      o.mesh.position.copy(o.pos); o.sh.position.set(o.pos.x, 0.003, o.pos.z);
+      // de longe a bola fica maior na tela, para dar para ver de onde ela vem
+      const d = o.pos.distanceTo(camera.position); o.mesh.scale.setScalar(Math.max(1, d / 3.5));
+    }
   }
+  if (F.state === 'done' && performance.now() > F.until) { F.state = 'idle'; ball2.visible = shadow2.visible = false; }
+  if (flashT > 0) { flashT -= dt; machineLight.intensity = Math.max(0, flashT) * 8; }
   // câmera (com modelo de pescoço)
   readHead(headQ); camera.quaternion.copy(headYaw).multiply(headQ);
   const neck = new THREE.Vector3(0, 0.07, -0.08);
@@ -635,21 +663,63 @@ function render() {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
     camera.aspect = W / H; camera.updateProjectionMatrix(); renderer.render(scene, camera); return;
   }
+  // fundo preto e um quadro para cada olho, centrado na lente
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.setClearColor(0x000000, 1); renderer.clear();
   renderer.setScissorTest(true);
-  const half = W / 2, lensPx = cfg.ipd * PX_PER_MM, off = W / 4 - lensPx / 2, ndc = off / (half / 2);
-  const eyeSep = 0.064;
+  const half = W / 2, lensPx = cfg.ipd * PX_PER_MM;
+  const S = Math.floor(Math.min(cfg.eye * PX_PER_MM, H, half * 2 - lensPx, lensPx));
+  const eyeSep = 0.064, y0 = Math.floor((H - S) / 2);
   for (const side of [-1, 1]) {
-    eyeCam.fov = cfg.fov; eyeCam.aspect = half / H; eyeCam.updateProjectionMatrix();
-    eyeCam.projectionMatrix.elements[8] += side < 0 ? -ndc : ndc;
-    eyeCam.projectionMatrixInverse.copy(eyeCam.projectionMatrix).invert();
+    eyeCam.fov = cfg.fov; eyeCam.aspect = 1; eyeCam.updateProjectionMatrix();
     eyeCam.quaternion.copy(camera.quaternion);
     eyeCam.position.copy(camera.position).add(new THREE.Vector3(side * eyeSep / 2, 0, 0).applyQuaternion(camera.quaternion));
     eyeCam.updateMatrixWorld();
-    const x = side < 0 ? 0 : half;
-    renderer.setViewport(x, 0, half, H); renderer.setScissor(x, 0, half, H); renderer.render(scene, eyeCam);
+    const x = Math.round(half + side * lensPx / 2 - S / 2);
+    renderer.setViewport(x, y0, S, S); renderer.setScissor(x, y0, S, S); renderer.render(scene, eyeCam);
   }
 }
 requestAnimationFrame(frame);
+
+// ---------------------------------------------------------------- comando de voz (no óculos)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, voiceOn = false, paused = false, saved = null, pending = false;
+const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function adj(key, delta, min, max, label, unit) {
+  cfg[key] = Math.max(min, Math.min(max, +cfg[key] + delta)); pending = true; syncUI(); onCfg();
+  showMsg(`${label}: ${cfg[key]}${unit}`, '#22d3ee', 'diga "esta opção" para guardar', 2.5); say(`${label} ${cfg[key]}`);
+}
+const VOICE = [
+  [/mais longe|afasta/, () => adj('fov', 5, 60, 120, 'Campo', '°')],
+  [/mais perto|aproxima/, () => adj('fov', -5, 60, 120, 'Campo', '°')],
+  [/imagem maior|aumenta/, () => adj('eye', 3, 40, 75, 'Imagem', ' mm')],
+  [/imagem menor|diminui/, () => adj('eye', -3, 40, 75, 'Imagem', ' mm')],
+  [/abre|abrir|separa/, () => adj('ipd', 1, 50, 75, 'Lentes', ' mm')],
+  [/fecha|fechar|junta/, () => adj('ipd', -1, 50, 75, 'Lentes', ' mm')],
+  [/mais rapido|rapida/, () => adj('speed', 10, 30, 110, 'Bola', ' km/h')],
+  [/devagar|mais lento|lenta/, () => adj('speed', -10, 30, 110, 'Bola', ' km/h')],
+  [/esta opcao|essa opcao|pronto|confirma|salva|guarda/, () => { saveCfg(); saved = JSON.stringify(cfg); pending = false; sfx.ok(); showMsg('Guardado', '#10b981', 'ajuste salvo', 2); say('ajuste guardado'); }],
+  [/recentra|centro|frente/, () => { recenterAll(); say('recentrado'); }],
+  [/pausa|parar|para a bola/, () => { paused = true; showMsg('Pausa', '#fde68a', 'diga "continuar"', 2); say('pausa'); }],
+  [/continua|jogar|volta/, () => { paused = false; showMsg('Jogando', '#10b981', '', 1.5); say('continuando'); }],
+  [/menu|sair/, () => exitVR()],
+  [/comando|ajuda/, () => say('Diga: mais perto, mais longe, imagem maior, imagem menor, abrir, fechar, mais rápido, devagar, e no fim, esta opção.')],
+];
+function voiceCmd(text) {
+  const t = norm(text);
+  for (const [re, fn] of VOICE) if (re.test(t)) { fn(); return; }
+}
+function startVoice() {
+  if (cfg.voice !== '1' || voiceOn) return;
+  if (!SR) { setTimeout(() => showMsg('Sem voz aqui', '#fde68a', 'este navegador não reconhece comandos de voz', 3), 4200); return; }
+  try {
+    rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = (e) => { const r = e.results[e.results.length - 1]; if (r && r[0]) voiceCmd(r[0].transcript); };
+    rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceOn = false; showMsg('Microfone bloqueado', '#fde68a', 'libere o microfone para usar a voz', 3); } };
+    rec.onend = () => { if (voiceOn && vr) setTimeout(() => { try { rec.start(); } catch (e) {} }, 250); };
+    voiceOn = true; rec.start();
+  } catch (e) { voiceOn = false; }
+}
+function stopVoice() { voiceOn = false; try { rec && rec.stop(); } catch (e) {} }
 
 // ---------------------------------------------------------------- entrar / sair do óculos
 let wakeLock = null;
@@ -659,11 +729,13 @@ async function enterVR() {
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
   try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } catch (e) {}
   vr = true; $('menu').classList.add('hide'); $('exitbtn').style.display = 'block';
+  saved = JSON.stringify(cfg); pending = false; paused = false; startVoice();
   if (!sens.connected && !demo) showMsg('Sem raquete', '#fde68a', 'conecte no menu ou use a demonstração', 3);
   setTimeout(() => { recenterHead(); if (!gotOri) showMsg('Visão fixa', '#fde68a', 'o celular não liberou o sensor de movimento', 3); }, 700);
   checkRot();
 }
 function exitVR() {
+  stopVoice(); if (pending && saved) { Object.assign(cfg, JSON.parse(saved)); pending = false; syncUI(); onCfg(); }
   vr = false; $('menu').classList.remove('hide'); $('exitbtn').style.display = 'none'; $('rot').style.display = 'none';
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
   try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch (e) {}
@@ -686,4 +758,4 @@ $('btDemoVR').onclick = () => {
 $('exitbtn').onclick = exitVR;
 
 // para testes
-window.__tvr = { onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };
+window.__tvr = { voiceCmd, F, get paused() { return paused; }, onPacket, sens, cal, B, stats, cfg, get demo() { return demo; }, set demo(v) { demo = v; }, enterVR, exitVR, R, racket, recenterAll, launch: () => launch(performance.now()), setConnected: (v) => { sens.connected = v; $('btCal').disabled = !v; $('btRecenter').disabled = !v; }, calibrate };

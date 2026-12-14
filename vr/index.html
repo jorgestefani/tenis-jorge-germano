@@ -71,7 +71,7 @@ button:disabled{opacity:.45}
     <h2>3. Jogar</h2>
     <button id="btEnter" class="ok">Entrar no óculos</button>
     <button id="btDemoVR" class="ghost">Demonstração no óculos (sem placa)</button>
-    <p class="small">Dentro do óculos: <b>toque na tela</b> ou aperte o <b>botão da placa</b> para recentrar (olhe para a frente com a raquete apontando para a frente). Toque longo na tela volta para este menu.</p>
+    <p class="small">Dentro do óculos: <b>toque na tela</b> ou aperte o <b>botão da placa</b> para recentrar (olhe para a frente com a raquete apontando para a frente). Toque longo na tela volta para este menu. Comandos de voz: "mais perto", "mais longe", "imagem maior", "imagem menor", "abrir" e "fechar" (lentes), "mais rápido", "devagar", "pausa", "continuar", "recentrar", "menu". No fim diga "esta opção" para guardar o ajuste.</p>
   </div>
 
   <div class="card">
@@ -83,8 +83,10 @@ button:disabled{opacity:.45}
     <div class="row"><label>Intervalo entre bolas</label><input id="cfgInterval" type="range" min="2" max="8" step="0.5"><span class="val" id="vInterval"></span></div>
     <div class="row"><label>Ajuda para acertar</label><select id="cfgAssist"><option value="0.45">Fácil</option><option value="0.3">Médio</option><option value="0.18">Real</option></select></div>
     <div class="row"><label>Distância entre as lentes</label><input id="cfgIpd" type="range" min="50" max="75" step="1"><span class="val" id="vIpd"></span></div>
-    <div class="row"><label>Campo de visão</label><input id="cfgFov" type="range" min="60" max="100" step="1"><span class="val" id="vFov"></span></div>
+    <div class="row"><label>Tamanho da imagem</label><input id="cfgEye" type="range" min="40" max="75" step="1"><span class="val" id="vEye"></span></div>
+    <div class="row"><label>Campo de visão</label><input id="cfgFov" type="range" min="60" max="120" step="1"><span class="val" id="vFov"></span></div>
     <div class="row"><label>Imagem no óculos</label><select id="cfgRot"><option value="auto">Girar sozinha</option><option value="90">Celular deitado para a esquerda</option><option value="-90">Celular deitado para a direita</option></select></div>
+    <div class="row"><label>Comando de voz no óculos</label><select id="cfgVoice"><option value="1">Ligado</option><option value="0">Desligado</option></select></div>
     <div class="row"><label>Recentrar sozinho (raquete parada à frente)</label><select id="cfgAuto"><option value="1">Sim</option><option value="0">Não</option></select></div>
     <p class="small">Se a imagem ficar dupla no óculos, mexa na distância entre as lentes até as duas se juntarem.</p>
   </div>
@@ -99,6 +101,6 @@ button:disabled{opacity:.45}
   window.addEventListener('error', function (e) { var m = 'Erro: ' + (e.message || e); var t = document.getElementById('btTxt'); if (t) t.textContent = m; var d = document.getElementById('err'); if (d) { d.textContent = m + ' (toque para fechar)'; d.style.display = 'block'; } });
   window.addEventListener('load', function () { setTimeout(function () { var t = document.getElementById('btTxt'); if (!window.__tvr && t && t.textContent.indexOf('Erro') < 0) { t.textContent = 'A página não abriu o 3D neste navegador.'; var d = document.getElementById('err'); if (d) { d.textContent = t.textContent; d.style.display = 'block'; } } }, 2000); });
 </script>
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>
