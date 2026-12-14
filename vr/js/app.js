@@ -1,7 +1,7 @@
 // Treinador VR — Tênis Jorge e Germano
 // Quadra 3D em tela dividida (óculos VR Box) + raquete com sensor (Bluetooth / Web Bluetooth no app Bluefy).
 import * as THREE from './three.module.min.js';
-import { createHeadCam } from './headcam.js';
+import { createHeadCam } from './headcam.js?v=9';
 
 const SVC = '6e7a0001-2c1d-4b3a-9f8e-7a6b5c4d3e2f';
 const CHR = '6e7a0002-2c1d-4b3a-9f8e-7a6b5c4d3e2f';

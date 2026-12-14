@@ -15,7 +15,7 @@ export function measure(lm, W, H, flip) {
   return { ok: 1, a, b: -(v - H / 2) / ppm, c: f / ppm };
 }
 export function createHeadCam({ onPos, onStatus, flip }) {
-  const st = { running: false, mode: '', busy: false, rot: 0, lastSeen: 0, rotT: 0, hz: 0, n: 0, t0: 0, video: null, stream: null, worker: null, main: null };
+  const st = { running: false, mode: '', busy: false, rot: 0, lastSeen: 0, rotT: 0, hz: 0, n: 0, t0: 0, video: null, stream: null, worker: null, main: null, errs: 0 };
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: false });
   const say = (t, cls = '') => { try { onStatus && onStatus(t, cls); } catch (e) {} };
   function handle(lm, W, H) {
@@ -74,7 +74,14 @@ export function createHeadCam({ onPos, onStatus, flip }) {
         const d = e.data;
         if (d.t === 'ready') { clearTimeout(to); st.worker = w; st.mode = 'worker'; res(); }
         else if (d.t === 'error') { clearTimeout(to); try { w.terminate(); } catch (e2) {} rej(new Error(d.msg)); }
-        else if (d.t === 'res') { st.busy = false; handle(d.lm, d.w, d.h); }
+        else if (d.t === 'res') {
+          st.busy = false;
+          if (d.msg) {   // a thread separada não consegue ler a imagem neste aparelho: passa para o modo simples
+            if (++st.errs >= 3 && st.mode === 'worker') { st.mode = 'loading'; try { w.terminate(); } catch (e2) {} st.worker = null; startMain().catch((e3) => say('O detector não funcionou: ' + ((e3 && e3.message) || e3), 'bad')); }
+            return;
+          }
+          st.errs = 0; handle(d.lm, d.w, d.h);
+        }
       };
       w.onerror = (e) => { clearTimeout(to); try { w.terminate(); } catch (e2) {} rej(new Error((e && e.message) || 'erro')); };
       w.postMessage({ t: 'init' });

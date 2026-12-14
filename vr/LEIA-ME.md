@@ -93,3 +93,14 @@ A TV vira uma janela para a quadra. O desenho usa o tamanho da tela, a sua dist�
 
 "Um pouco atrás" põe você 4 m atrás da janela, para ver a bola chegar na raquete. "No meu lugar" é a janela exata, mas a bola sai da tela no último metro.
 No iPhone espelhado na TV também funciona (raquete pelo Bluefy), mas o comando de voz pode não funcionar lá.
+
+
+### Modo TV só com o iPhone (câmera da frente)
+
+1. Ponha o iPhone deitado num suporte logo abaixo da TV, no meio, com a câmera da frente virada para você.
+2. Abra a página do treinador no Safari e espelhe a tela na TV (Central de Controle > Espelhamento de Tela, ou cabo HDMI).
+3. Em **Modo TV**, deixe "Quem segue a sua cabeça" em **A câmera da frente deste aparelho**. Toque em **Testar a câmera da frente** e libere a câmera: deve aparecer "Vendo você" quando você estiver na distância marcada.
+4. **Entrar no modo TV** (ou a demonstração). Fique no meio, na distância marcada, olhando para a TV, e toque em **Recentrar** (ou diga "recentrar"). **Menu** volta para cá.
+
+A página acha seus olhos e orelhas na imagem (MediaPipe, roda no próprio celular, nenhuma imagem sai dele). No recentrar ela aprende a sua distância e a inclinação do celular. Se a quadra andar para o lado errado, mude "Lados da câmera da frente".
+No Safari não há Bluetooth, então a raquete de verdade só funciona no Bluefy; a demonstração funciona no Safari.
