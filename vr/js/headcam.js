@@ -2,7 +2,7 @@
 // a = para a direita da imagem, b = para cima, c = distância até a câmera.
 const HEAD_W = 0.15, EYES_W = 0.095, HFOV = 70 * Math.PI / 180;
 // pontos do corpo (olhos 2 e 5, cantos dos olhos 3 e 6, orelhas 7 e 8) -> posição da cabeça em metros
-export function measure(lm, W, H, flip) {
+export function measure(lm, W, H, flip, filt) {
   const vis = (i) => lm && lm[i] && lm[i][2] > 0.5;
   const px = (i) => [lm[i][0] * W, lm[i][1] * H];
   const L = px(2), R = px(5), u = (L[0] + R[0]) / 2, v = (L[1] + R[1]) / 2;
@@ -10,12 +10,13 @@ export function measure(lm, W, H, flip) {
   if (vis(7) && vis(8)) { const a = px(7), b = px(8); ppm = Math.hypot(a[0] - b[0], a[1] - b[1]) / HEAD_W; }
   else { const a = px(3), b = px(6); ppm = Math.hypot(a[0] - b[0], a[1] - b[1]) / EYES_W; }
   if (!(ppm > 2)) return { ok: 0 };
+  if (filt) ppm = filt(ppm);
   const f = (Math.max(W, H) / 2) / Math.tan(HFOV / 2);
   let a = (u - W / 2) / ppm; if (flip) a = -a;
   return { ok: 1, a, b: -(v - H / 2) / ppm, c: f / ppm };
 }
 export function createHeadCam({ onPos, onStatus, flip }) {
-  const st = { running: false, mode: '', busy: false, rot: 0, lastSeen: 0, rotT: 0, hz: 0, n: 0, t0: 0, video: null, stream: null, worker: null, main: null, errs: 0 };
+  const st = { running: false, mode: '', busy: false, rot: 0, lastSeen: 0, rotT: 0, hz: 0, n: 0, t0: 0, video: null, stream: null, worker: null, main: null, errs: 0, hist: [] };
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: false });
   const say = (t, cls = '') => { try { onStatus && onStatus(t, cls); } catch (e) {} };
   function handle(lm, W, H) {
@@ -30,7 +31,10 @@ export function createHeadCam({ onPos, onStatus, flip }) {
       return;
     }
     st.lastSeen = now;
-    const m = measure(lm, W, H, flip && flip());
+    const m = measure(lm, W, H, flip && flip(), (p) => {   // mediana das últimas leituras: a distância não pula
+      st.hist.push(p); if (st.hist.length > 7) st.hist.shift();
+      const o = st.hist.slice().sort((x, y) => x - y); return o[o.length >> 1];
+    });
     onPos(m); if (!m.ok) return;
     say('Vendo você', 'on');
   }

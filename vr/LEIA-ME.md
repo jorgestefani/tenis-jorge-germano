@@ -104,3 +104,8 @@ No iPhone espelhado na TV também funciona (raquete pelo Bluefy), mas o comando 
 
 A página acha seus olhos e orelhas na imagem (MediaPipe, roda no próprio celular, nenhuma imagem sai dele). No recentrar ela aprende a sua distância e a inclinação do celular. Se a quadra andar para o lado errado, mude "Lados da câmera da frente".
 No Safari não há Bluetooth, então a raquete de verdade só funciona no Bluefy; a demonstração funciona no Safari.
+
+### Ajuste da quadra na TV (antes de jogar)
+
+Ao entrar no modo TV a bola espera. Diga "mais perto" ou "mais longe" (onde a quadra fica), "maior" ou "menor" (tamanho na tela), "mais alto" ou "mais baixo" (altura na tela), ou toque nos botões no alto da tela. "Esta opção" guarda e começa o jogo. "Ajustar" (botão ou voz) volta ao ajuste.
+"Quando você chega perto ou se afasta da TV" escolhe quanto a quadra muda com a sua distância: não muda, muda pouco (padrão) ou como numa janela de verdade. Os lados e a altura continuam seguindo você.
