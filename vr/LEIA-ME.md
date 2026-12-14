@@ -14,7 +14,7 @@ Você coloca o iPhone no óculos, prende a placa no cabo da raquete e, quando ba
 
 Alternativas:
 - **Opção barata: ESP32-C3 Super Mini + MPU6050 (GY-521)**, mais uma bateria LiPo 3,7 V pequena (300 a 500 mAh) e um módulo carregador TP4056. Use `#define PLACA_ESP32C3_MPU6050` no programa. Ligações: MPU6050 VCC no 3V3, GND no GND, SDA no pino 6, SCL no pino 7. Bateria: TP4056 na bateria, e a saída do TP4056 no pino 5V da placa. Precisa soldar e prender tudo firme numa caixinha.
-- **ESP32 + MPU6050** que você já tem: funciona com o mesmo programa. Precisa de uma bateria e de prender tudo firme.
+- **ESP32 + MPU6050** que você já tem (a escolhida): o programa já vem com `#define PLACA_ESP32_MPU6050` ativo. Ligações: MPU6050 VCC no 3V3, GND no GND, SDA no GPIO21, SCL no GPIO22. O botão BOOT recentra a raquete. Bateria: para o primeiro teste, um power bank pequeno no cabo USB. Para ficar definitivo, LiPo 3,7 V + carregador TP4056 + regulador de 3,3 V (HT7333 ou ME6211) ligado no pino 3V3. Não ligue a LiPo no VIN/5V, porque o regulador da placa não funciona bem com 3,7 V.
 - **XIAO nRF52840 Sense**: menor e mais leve, mas a bateria tem que ser soldada.
 
 ## 2. Gravar o programa na placa (Arduino IDE)
@@ -22,7 +22,7 @@ Alternativas:
 1. Em Preferências, em "URLs adicionais", coloque `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
 2. No Gerenciador de Placas, instale "esp32 by Espressif" (versão 3.x).
 3. Abra `firmware/raquete_esp32/raquete_esp32.ino`.
-4. No topo do arquivo, deixe `#define PLACA_M5STICKC_PLUS2`. Se for ESP32 com MPU6050, troque por `#define PLACA_ESP32_MPU6050` (SDA no pino 21, SCL no 22). Se for ESP32-C3 Super Mini, use `#define PLACA_ESP32C3_MPU6050`.
+4. No topo do arquivo, deixe ativa a linha da sua placa (hoje está `#define PLACA_ESP32_MPU6050`). Para M5StickC Plus2 use `#define PLACA_M5STICKC_PLUS2`; ESP32 com MPU6050 é `#define PLACA_ESP32_MPU6050` (SDA no pino 21, SCL no 22). Se for ESP32-C3 Super Mini, use `#define PLACA_ESP32C3_MPU6050`.
 5. Escolha a placa "M5StickC Plus2" (ou "ESP32 Dev Module", ou "ESP32C3 Dev Module" com "USB CDC On Boot" ligado) e a porta USB, e clique em Carregar.
 6. Depois de ligar, deixe a placa parada 2 segundos (o LED pisca enquanto ela mede o sensor).
 

@@ -11,8 +11,8 @@
 // =====================================================================
 
 // ---- Escolha a placa: deixe UMA linha ativa ----
-#define PLACA_M5STICKC_PLUS2
-// #define PLACA_ESP32_MPU6050      // ESP32 + MPU6050 (SDA=21, SCL=22, VCC=3V3, GND)
+// #define PLACA_M5STICKC_PLUS2
+#define PLACA_ESP32_MPU6050      // ESP32 + MPU6050 (SDA=21, SCL=22, VCC=3V3, GND)
 // #define PLACA_ESP32C3_MPU6050    // ESP32-C3 Super Mini + MPU6050 (SDA=6, SCL=7, VCC=3V3, GND)
 
 #include <Wire.h>
