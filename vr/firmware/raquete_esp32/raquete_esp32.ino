@@ -13,6 +13,7 @@
 // ---- Escolha a placa: deixe UMA linha ativa ----
 #define PLACA_M5STICKC_PLUS2
 // #define PLACA_ESP32_MPU6050      // ESP32 + MPU6050 (SDA=21, SCL=22, VCC=3V3, GND)
+// #define PLACA_ESP32C3_MPU6050    // ESP32-C3 Super Mini + MPU6050 (SDA=6, SCL=7, VCC=3V3, GND)
 
 #include <Wire.h>
 #include <BLEDevice.h>
@@ -27,6 +28,13 @@
   const int PIN_HOLD = 4;                 // mantém a placa ligada na bateria
   const int PIN_BAT = 38;                 // tensão da bateria (divisor 1/2)
   const bool LED_ON = HIGH;
+#elif defined(PLACA_ESP32C3_MPU6050)
+  const int PIN_SDA = 6, PIN_SCL = 7;     // fios do MPU6050
+  const int PIN_BTN = 9;                  // botão BOOT da placa
+  const int PIN_LED = 8;                  // LED azul da placa (acende em LOW)
+  const int PIN_HOLD = -1;
+  const int PIN_BAT = -1;
+  const bool LED_ON = LOW;
 #else
   const int PIN_SDA = 21, PIN_SCL = 22;
   const int PIN_BTN = 0;                  // botão BOOT da placa
